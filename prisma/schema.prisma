@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model Profile {
+  cognitoId          String     @unique
+  id                 String     @id @default(cuid())
+  username           String     @default("TestProfile")
+  handle             String     @unique @default(cuid())
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  role               String     @default("student")
+  profileImageUrl    String     @default("https://api.dicebear.com/5.x/micah/svg?backgroundColor=b6e3f4&?seed=fdasx")
+  backgroundImageUrl String     @default("https://picsum.photos/400/250")
+  headedClubs        ClubHead[]
+  followers          Follower[]
+  tweets             Post[]
+  replies            Reply[]
+  clubs              Club[]     @relation("ClubToProfile")
+  likedTweets        Post[]     @relation("ProfileLikes")
+}
+
+model Post {
+  id        String    @id @unique @default(cuid())
+  data      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  userId    String?
+  clubId    String?
+  club      Club?     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user      Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies   Reply[]
+  hashtags  Hashtag[] @relation("PostHashtags")
+  likedBy   Profile[] @relation("ProfileLikes")
+
+  @@map("Post")
+}
+
+model Follower {
+  follower_id String
+  leader_id   String
+  store_id    String  @unique @default(cuid())
+  leader      Profile @relation(fields: [leader_id], references: [id], onDelete: Cascade)
+}
+
+model Reply {
+  store_id  String   @unique @default(cuid())
+  post_id   String
+  user_id   String
+  data      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      Post     @relation(fields: [post_id], references: [id])
+  user      Profile  @relation(fields: [user_id], references: [id])
+}
+
+model Club {
+  id        String     @id @unique @default(cuid())
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  name      String     @unique
+  clubRole  String     @default("member")
+  heads     ClubHead[]
+  posts     Post[]
+  members   Profile[]  @relation("ClubToProfile")
+}
+
+model ClubHead {
+  userId String
+  clubId String
+  club   Club    @relation(fields: [clubId], references: [id])
+  user   Profile @relation(fields: [userId], references: [id])
+
+  @@id([userId, clubId])
+}
+
+model Hashtag {
+  id     String @id @unique @default(cuid())
+  tag    String @unique
+  tweets Post[] @relation("PostHashtags")
+}

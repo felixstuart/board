@@ -1,0 +1,72 @@
+"use client";
+import React from "react";
+import Link from "next/link";
+
+export const Tabs = ({ role }: { role: String }) => {
+  const [tab, setActive] = React.useState(0);
+
+  const handleClick = (tabNum: number) => {
+    setActive(tabNum);
+  };
+  const tabStyles = {
+    inactive:
+      "font-bold hover:bg-slate-100 rounded-lg p-4 dark:hover:bg-slate-700 dark:text-white bg-slate-50 flex flex-nowrap items-center space-x-4 dark:bg-slate-600",
+    active:
+      "font-bold  rounded-lg p-4 text-white bg-indigo-500 flex flex-nowrap items-center space-x-4",
+  };
+  return (
+    <ul className="space-y-2">
+      <Link
+        className={`${tab != 0 ? tabStyles.inactive : tabStyles.active}`}
+        onClick={(e) => handleClick(0)}
+        href="/app"
+      >
+        <li>Home</li>
+      </Link>
+      <Link
+        className={`${tab != 1 ? tabStyles.inactive : tabStyles.active}`}
+        onClick={(e) => handleClick(1)}
+        href="/app"
+      >
+        <li>Explore</li>
+      </Link>
+      <Link
+        className={`${tab != 2 ? tabStyles.inactive : tabStyles.active}`}
+        onClick={(e) => handleClick(2)}
+        href="/app"
+      >
+        <li>Search</li>
+      </Link>
+      <Link
+        className={`${tab != 3 ? tabStyles.inactive : tabStyles.active}`}
+        onClick={(e) => handleClick(3)}
+        href="/app"
+      >
+        <li>Clubs</li>
+      </Link>
+      {/* optional tabs */}
+      {role === "teacher" || role === "admin" ? (
+        <>
+          <Link
+            className={`${tab != 4 ? tabStyles.inactive : tabStyles.active}`}
+            onClick={(e) => handleClick(4)}
+            href="/app/"
+          >
+            {/* <Search className="h-8 w-8" /> */}
+            <li>Moderate</li>
+          </Link>
+        </>
+      ) : null}
+      {role === "admin" ? (
+        <Link
+          className={`${tab != 5 ? tabStyles.inactive : tabStyles.active}`}
+          onClick={(e) => handleClick(5)}
+          href="/app/"
+        >
+          {/* <Search className="h-8 w-8" /> */}
+          <li>Management</li>
+        </Link>
+      ) : null}
+    </ul>
+  );
+};
