@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import { Profile } from "@prisma/client";
 // import { CheckBadgeIcon as Verified } from "@heroicons/react/24/outline"
-export default function ProfileMini({ user }: { user: any }) {
+export default function ProfileMini({ user }: { user: Profile }) {
   return (
     <div>
       <div className="flex flex-nowrap items-center align-center">
@@ -12,7 +13,9 @@ export default function ProfileMini({ user }: { user: any }) {
         <div className="pl-4 float-right dark:text-slate-50">
           <Link href={`/app/${user.handle}`}>
             <p>{user.username}</p>
-            <p className="text-sm text-indigo-600 dark:text-indigo-500">@{user.handle}</p>
+            <p className="text-sm text-indigo-600 dark:text-indigo-500">
+              @{user.handle}
+            </p>
           </Link>
         </div>
       </div>

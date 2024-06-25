@@ -1,8 +1,10 @@
+"use client";
+
 import React from "react";
 
 import IconRow from "./IconRow";
 import { ProfileMini, DummyProfile } from "./profilemini";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useState } from "react";
 
 const Post = ({ user, post, likedState, via }) => {
@@ -53,10 +55,18 @@ const Post = ({ user, post, likedState, via }) => {
                   const strArr = str.split(/[@,./?!;:'"]/);
                   // return the first part with the special characters
                   // and a second part without them
-                  return <span className="text-indigo-500">{strArr[0]} </span>;
+                  return (
+                    <span className="text-indigo-500" key={index}>
+                      {strArr[0]}{" "}
+                    </span>
+                  );
                 } else {
                   // just return it normal
-                  return <span className="text-indigo-500">{str} </span>;
+                  return (
+                    <span className="text-indigo-500" key={index}>
+                      {str}{" "}
+                    </span>
+                  );
                 }
               }
               {
@@ -77,23 +87,24 @@ const Post = ({ user, post, likedState, via }) => {
               if (str.startsWith("?img")) {
                 return (
                   <img
+                    key={index}
                     src={str.split("?img")[1]}
                     className="w-full h-3/4 rounded-lg"
                   />
                 );
               }
               // leave anything else
-              return <span>{str} </span>;
+              return <span key={index}>{str} </span>;
             })}
           </p>
           <div className="flex flex-nowrap">
             <div>
-              <IconRow
+              {/* <IconRow
                 likeCount={post.likedBy.length}
                 post_id={post.id}
                 likedState={likedState}
                 date={dateStr}
-              />
+              /> */}
             </div>
           </div>
         </div>
@@ -102,174 +113,94 @@ const Post = ({ user, post, likedState, via }) => {
   );
 };
 
-export const ReducedPost = ({ user, post, likedState, via }) => {
-  console.log(post);
-  if (post.clubId !== null) {
-    via = post.club?.name;
-  }
-  const date = new Date(post?.createdAt);
-  const dateStr = date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  // handle the like button
+// export const DummyPost = ({ user, post }) => {
+//   const date = new Date(post?.createdAt);
+//   const dateStr = date.toLocaleDateString("en-US", {
+//     month: "short",
+//     day: "numeric",
+//     year: "numeric",
+//   });
+//   // handle the like button
 
-  // split the post into an array of strings by spaces
-  const postArr = post.data.split(" ");
+//   // split the post into an array of strings by spaces
+//   const postArr = post.data.split(" ");
 
-  return (
-    <div className="border-2 rounded-lg border-slate-200 bg-white">
-      <div className="p-8">
-        <ProfileMini user={user} />
-        <p className="text-slate-400 text-sm">via {via}</p>
-        <div className="space-y-4 pt-4">
-          <p className="text-slate-700 text-justify">
-            {postArr.map((str) => {
-              {
-                /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
-              }
-              if (str.startsWith("#")) {
-                // no @,or punctuation in the hashtag
-                // manually scratch all that out
-                if (
-                  str.includes("@") ||
-                  str.includes(",") ||
-                  str.includes(".") ||
-                  str.includes("!") ||
-                  str.includes("?") ||
-                  str.includes(";") ||
-                  str.includes(":") ||
-                  str.includes("'") ||
-                  str.includes('"')
-                ) {
-                  // split the string into two parts: one with it, one without it
-                  const strArr = str.split(/[@,./?!;:'"]/);
-                  // return the first part with the special characters
-                  // and a second part without them
-                  return <span className="text-indigo-500">{strArr[0]} </span>;
-                } else {
-                  // just return it normal
-                  return <span className="text-indigo-500">{str} </span>;
-                }
-              }
-              {
-                /* if the string starts with a @, it's a mention... link these up instead of span*/
-              }
-              if (str.startsWith("@")) {
-                return (
-                  <Link
-                    className="text-indigo-500"
-                    to={`/app/${str.substring(1)}`}
-                    key={str[0]}
-                  >
-                    {str}{" "}
-                  </Link>
-                );
-              }
-              // if the string starts with ?img, it's an image
-              if (str.startsWith("?img")) {
-                return (
-                  <img
-                    src={str.split("?img")[1]}
-                    className="w-full h-3/4 rounded-lg"
-                  />
-                );
-              }
-              // leave anything else
-              return <span> {str} </span>;
-            })}
-          </p>
-          <div className="flex flex-nowrap">
-            <div className="float-left px-4">
-              <p className="text-slate-400">{dateStr}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export const DummyPost = ({ user, post }) => {
-  const date = new Date(post?.createdAt);
-  const dateStr = date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  // handle the like button
-
-  // split the post into an array of strings by spaces
-  const postArr = post.data.split(" ");
-
-  return (
-    <div className="border-2 rounded-lg border-slate-200 bg-white">
-      <div className="p-8">
-        <DummyProfile user={user} />
-        <div className="space-y-4 pt-4">
-          <p className="text-slate-700 text-justify">
-            {postArr.map((str) => {
-              {
-                /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
-              }
-              if (str.startsWith("#")) {
-                // no @,or punctuation in the hashtag
-                // manually scratch all that out
-                if (
-                  str.includes("@") ||
-                  str.includes(",") ||
-                  str.includes(".") ||
-                  str.includes("!") ||
-                  str.includes("?") ||
-                  str.includes(";") ||
-                  str.includes(":") ||
-                  str.includes("'") ||
-                  str.includes('"')
-                ) {
-                  // split the string into two parts: one with it, one without it
-                  const strArr = str.split(/[@,./?!;:'"]/);
-                  // return the first part with the special characters
-                  // and a second part without them
-                  return <span className="text-indigo-500">{strArr[0]} </span>;
-                } else {
-                  // just return it normal
-                  return <span className="text-indigo-500">{str} </span>;
-                }
-              }
-              {
-                /* if the string starts with a @, it's a mention... link these up instead of span*/
-              }
-              if (str.startsWith("@")) {
-                return (
-                  <p className="text-indigo-500" key={str[0]}>
-                    {str}{" "}
-                  </p>
-                );
-              }
-              // if the string starts with ?img, it's an image
-              if (str.startsWith("?img")) {
-                return (
-                  <img
-                    src={str.split("?img")[1]}
-                    className="w-full h-3/4 rounded-lg"
-                  />
-                );
-              }
-              // leave anything else
-              return <span> {str} </span>;
-            })}
-          </p>
-          <div className="flex flex-nowrap">
-            <div className="float-left px-4">
-              <p className="text-slate-400">{dateStr}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+//   return (
+//     <div className="border-2 rounded-lg border-slate-200 bg-white">
+//       <div className="p-8">
+//         <DummyProfile user={user} />
+//         <div className="space-y-4 pt-4">
+//           <p className="text-slate-700 text-justify">
+//             {postArr.map((str, index) => {
+//               {
+//                 /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
+//               }
+//               if (str.startsWith("#")) {
+//                 // no @,or punctuation in the hashtag
+//                 // manually scratch all that out
+//                 if (
+//                   str.includes("@") ||
+//                   str.includes(",") ||
+//                   str.includes(".") ||
+//                   str.includes("!") ||
+//                   str.includes("?") ||
+//                   str.includes(";") ||
+//                   str.includes(":") ||
+//                   str.includes("'") ||
+//                   str.includes('"')
+//                 ) {
+//                   // split the string into two parts: one with it, one without it
+//                   const strArr = str.split(/[@,./?!;:'"]/);
+//                   // return the first part with the special characters
+//                   // and a second part without them
+//                   return (
+//                     <span className="text-indigo-500" key={index}>
+//                       {strArr[0]}{" "}
+//                     </span>
+//                   );
+//                 } else {
+//                   // just return it normal
+//                   return (
+//                     <span className="text-indigo-500" key={index}>
+//                       {str}{" "}
+//                     </span>
+//                   );
+//                 }
+//               }
+//               {
+//                 /* if the string starts with a @, it's a mention... link these up instead of span*/
+//               }
+//               if (str.startsWith("@")) {
+//                 return (
+//                   <p className="text-indigo-500" key={str[0]}>
+//                     {str}{" "}
+//                   </p>
+//                 );
+//               }
+//               // if the string starts with ?img, it's an image
+//               if (str.startsWith("?img")) {
+//                 return (
+//                   <img
+//                     key={index}
+//                     src={str.split("?img")[1]}
+//                     className="w-full h-3/4 rounded-lg"
+//                   />
+//                 );
+//               }
+//               // leave anything else
+//               return <span key={index}> {str} </span>;
+//             })}
+//           </p>
+//           <div className="flex flex-nowrap">
+//             <div className="float-left px-4">
+//               <p className="text-slate-400">{dateStr}</p>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
 
 export const Reply = ({ user, reply, replyingTo }) => {
   const date = new Date(reply?.createdAt);
@@ -297,7 +228,7 @@ export const Reply = ({ user, reply, replyingTo }) => {
           </p>
 
           <p className="text-slate-700 text-justify">
-            {postArr.map((str) => {
+            {postArr.map((str, index) => {
               {
                 /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
               }
@@ -319,10 +250,18 @@ export const Reply = ({ user, reply, replyingTo }) => {
                   const strArr = str.split(/[@,./?!;:'"]/);
                   // return the first part with the special characters
                   // and a second part without them
-                  return <span className="text-indigo-500">{strArr[0]} </span>;
+                  return (
+                    <span className="text-indigo-500" key={index}>
+                      {strArr[0]}{" "}
+                    </span>
+                  );
                 } else {
                   // just return it normal
-                  return <span className="text-indigo-500">{str} </span>;
+                  return (
+                    <span className="text-indigo-500" key={index}>
+                      {str}{" "}
+                    </span>
+                  );
                 }
               }
               {
@@ -333,7 +272,7 @@ export const Reply = ({ user, reply, replyingTo }) => {
                   <Link
                     className="text-indigo-500"
                     to={`/app/${str.substring(1)}`}
-                    key={str[0]}
+                    key={index}
                   >
                     {str}{" "}
                   </Link>
@@ -344,12 +283,13 @@ export const Reply = ({ user, reply, replyingTo }) => {
                 return (
                   <img
                     src={str.split("?img")[1]}
+                    key={index}
                     className="w-full h-3/4 rounded-lg"
                   />
                 );
               }
               // leave anything else
-              return <span>{str} </span>;
+              return <span key={index}>{str} </span>;
             })}
           </p>
         </div>

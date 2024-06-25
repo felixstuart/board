@@ -34,7 +34,7 @@ model Post {
   userId    String?
   clubId    String?
   club      Club?     @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  user      Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile      Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
   replies   Reply[]
   hashtags  Hashtag[] @relation("PostHashtags")
   likedBy   Profile[] @relation("ProfileLikes")
