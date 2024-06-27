@@ -1,3 +1,4 @@
+import { getSession } from "@auth0/nextjs-auth0";
 import { PrismaClient } from "@prisma/client";
 
 export const prisma = new PrismaClient();
@@ -36,4 +37,22 @@ export function getGreeting(): String {
       ? "Afternoon"
       : "Evening";
   return status;
+}
+
+
+export const useOrganizationPrisma = async() => {
+  // get the user orgid rq
+  const session = await getSession();
+  const user = session?.user;
+  if (!user) return null;
+  const orgId = user.orgId;
+  return prisma.$extends({
+    query: {
+      $allModels: {
+        where: {
+          orgId: orgId
+        }
+      }
+    }
+  });
 }

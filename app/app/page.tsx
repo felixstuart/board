@@ -5,7 +5,7 @@ import ReducedPost from "@/components/ReducedPost";
 export default withPageAuthRequired(
   async function HomePage() {
     const session = await getSession();
-    const user = session?.user;
+    const user = session!.user;
 
     const posts = await getRecentPosts();
     return (
@@ -19,7 +19,7 @@ export default withPageAuthRequired(
           {posts.map((post, index) => {
             return (
               <div key={index}>
-                <ReducedPost profile={post.profile} post={post} key={index} />
+                <ReducedPost profile={post.profile!} post={post} key={index} />
               </div>
             );
           })}

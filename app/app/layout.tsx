@@ -2,6 +2,7 @@ import { Tabs } from "@/components/tabs";
 import { getSession } from "@auth0/nextjs-auth0";
 import { getProfile } from "@/utils";
 import ProfileMini from "@/components/profilemini";
+import { redirect } from "next/dist/server/api-utils";
 
 export default async function Layout({
   children,

@@ -33,14 +33,14 @@ export const Tabs = ({ role }: { role: String }) => {
       <Link
         className={`${tab != 2 ? tabStyles.inactive : tabStyles.active}`}
         onClick={(e) => handleClick(2)}
-        href="/app"
+        href="/app/search"
       >
         <li>Search</li>
       </Link>
       <Link
         className={`${tab != 3 ? tabStyles.inactive : tabStyles.active}`}
         onClick={(e) => handleClick(3)}
-        href="/app"
+        href="/app/clubs"
       >
         <li>Clubs</li>
       </Link>

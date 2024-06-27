@@ -1,11 +1,12 @@
 import Link from "next/link";
 import ProfileMini from "./profilemini";
+import { Profile } from "@prisma/client";
 
 export default function ReducedPost({
   profile,
   post,
 }: {
-  profile: any;
+  profile: Profile;
   post: any;
 }): React.ReactElement {
   let via;

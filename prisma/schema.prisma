@@ -9,35 +9,40 @@ datasource db {
 }
 
 model Profile {
-  cognitoId          String     @unique
-  id                 String     @id @default(cuid())
-  username           String     @default("TestProfile")
-  handle             String     @unique @default(cuid())
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
-  role               String     @default("student")
-  profileImageUrl    String     @default("https://api.dicebear.com/5.x/micah/svg?backgroundColor=b6e3f4&?seed=fdasx")
-  backgroundImageUrl String     @default("https://picsum.photos/400/250")
+  cognitoId          String       @unique
+  id                 String       @id @default(cuid())
+  username           String       @default("TestProfile")
+  handle             String       @unique @default(cuid())
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  role               String       @default("student")
+  profileImageUrl    String       @default("https://api.dicebear.com/5.x/micah/svg?backgroundColor=b6e3f4&?seed=fdasx")
+  backgroundImageUrl String       @default("https://picsum.photos/400/250")
   headedClubs        ClubHead[]
   followers          Follower[]
   tweets             Post[]
   replies            Reply[]
-  clubs              Club[]     @relation("ClubToProfile")
-  likedTweets        Post[]     @relation("ProfileLikes")
+  clubs              Club[]       @relation("ClubToProfile")
+  likedTweets        Post[]       @relation("ProfileLikes")
+  orgId              String
+  organization       Organization @relation(fields: [orgId], references: [id])
 }
 
 model Post {
-  id        String    @id @unique @default(cuid())
-  data      String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  userId    String?
-  clubId    String?
-  club      Club?     @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  profile      Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  replies   Reply[]
-  hashtags  Hashtag[] @relation("PostHashtags")
-  likedBy   Profile[] @relation("ProfileLikes")
+  id             String        @id @unique @default(cuid())
+  data           String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  userId         String?
+  clubId         String?
+  club           Club?         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  profile        Profile?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies        Reply[]
+  hashtags       Hashtag[]     @relation("PostHashtags")
+  likedBy        Profile[]     @relation("ProfileLikes")
+  orgId          String
+  Organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId String?
 
   @@map("Post")
 }
@@ -50,25 +55,29 @@ model Follower {
 }
 
 model Reply {
-  store_id  String   @unique @default(cuid())
-  post_id   String
-  user_id   String
-  data      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  post      Post     @relation(fields: [post_id], references: [id])
-  user      Profile  @relation(fields: [user_id], references: [id])
+  store_id     String       @unique @default(cuid())
+  post_id      String
+  user_id      String
+  data         String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  post         Post         @relation(fields: [post_id], references: [id])
+  user         Profile      @relation(fields: [user_id], references: [id])
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id])
 }
 
 model Club {
-  id        String     @id @unique @default(cuid())
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  name      String     @unique
-  clubRole  String     @default("member")
-  heads     ClubHead[]
-  posts     Post[]
-  members   Profile[]  @relation("ClubToProfile")
+  id           String       @id @unique @default(cuid())
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  name         String       @unique
+  linkname     String       @unique
+  heads        ClubHead[]
+  posts        Post[]
+  members      Profile[]    @relation("ClubToProfile")
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id])
 }
 
 model ClubHead {
@@ -84,4 +93,18 @@ model Hashtag {
   id     String @id @unique @default(cuid())
   tag    String @unique
   tweets Post[] @relation("PostHashtags")
+}
+
+model Organization {
+  id   String @id @unique @default(cuid())
+  name String @unique
+
+  auth0Id String @unique
+
+  Club    Club[]
+  Profile Profile[]
+  Post    Post[]
+  Reply   Reply[]
+
+  @@map("Organization")
 }
