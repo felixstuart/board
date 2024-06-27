@@ -39,8 +39,7 @@ export function getGreeting(): String {
   return status;
 }
 
-
-export const useOrganizationPrisma = async() => {
+export const useOrganizationPrisma = async () => {
   // get the user orgid rq
   const session = await getSession();
   const user = session?.user;
@@ -49,10 +48,22 @@ export const useOrganizationPrisma = async() => {
   return prisma.$extends({
     query: {
       $allModels: {
-        where: {
-          orgId: orgId
-        }
-      }
-    }
+        async findMany(args) {
+          args = { ...args, where: { orgId: orgId } };
+        },
+        async findUnique(args) {
+          args = { ...args, where: { orgId: orgId } };
+        },
+        async create(args) {
+          args = { ...args, data: { orgId: orgId } };
+        },
+        async update(args) {
+          args = { ...args, where: { orgId: orgId } };
+        },
+        async delete(args) {
+          args = { ...args, where: { orgId: orgId } };
+        },
+      },
+    },
   });
-}
+};
