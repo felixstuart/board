@@ -1,12 +1,22 @@
 import Image from "next/image";
-import { prisma } from "@/utils";
+import {
+  prisma as defaultPrisma,
+  withOrganization,
+  createContext,
+} from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import RotatingCog from "@/components/RotatingCog";
 import Link from "next/link";
 
 export default async function Page({ params }: { params: { handle: string } }) {
-  const profile = await prisma.profile.findUnique({
+  //   check if its you
+  const session = await getSession();
+  const user = session!.user;
+  const prisma = withOrganization(defaultPrisma);
+
+  const profile = await prisma!.profile.findFirst({
+    ...createContext(user.org_id),
     where: {
       handle: params!.handle,
     },
@@ -15,10 +25,7 @@ export default async function Page({ params }: { params: { handle: string } }) {
     },
   });
 
-  //   check if its you
-  const session = await getSession();
-  const user = session!.user;
-  const isMe = user!.sub === profile!.cognitoId;
+  const isMe = user!.sub === profile?.cognitoId || false;
 
   if (profile) {
     return (

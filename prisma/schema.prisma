@@ -12,7 +12,7 @@ model Profile {
   cognitoId          String       @unique
   id                 String       @id @default(cuid())
   username           String       @default("TestProfile")
-  handle             String       @unique @default(cuid())
+  handle             String       @default(cuid())
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
   role               String       @default("student")
@@ -25,24 +25,23 @@ model Profile {
   clubs              Club[]       @relation("ClubToProfile")
   likedTweets        Post[]       @relation("ProfileLikes")
   orgId              String
-  organization       Organization @relation(fields: [orgId], references: [id])
+  organization       Organization @relation(fields: [orgId], references: [auth0Id])
 }
 
 model Post {
-  id             String        @id @unique @default(cuid())
-  data           String
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  userId         String?
-  clubId         String?
-  club           Club?         @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  profile        Profile?      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  replies        Reply[]
-  hashtags       Hashtag[]     @relation("PostHashtags")
-  likedBy        Profile[]     @relation("ProfileLikes")
-  orgId          String
-  Organization   Organization? @relation(fields: [organizationId], references: [id])
-  organizationId String?
+  id           String       @id @unique @default(cuid())
+  data         String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  userId       String?
+  clubId       String?
+  club         Club?        @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  profile      Profile?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies      Reply[]
+  hashtags     Hashtag[]    @relation("PostHashtags")
+  likedBy      Profile[]    @relation("ProfileLikes")
+  Organization Organization @relation(fields: [orgId], references: [auth0Id])
+  orgId        String
 
   @@map("Post")
 }
@@ -64,7 +63,7 @@ model Reply {
   post         Post         @relation(fields: [post_id], references: [id])
   user         Profile      @relation(fields: [user_id], references: [id])
   orgId        String
-  organization Organization @relation(fields: [orgId], references: [id])
+  organization Organization @relation(fields: [orgId], references: [auth0Id])
 }
 
 model Club {
@@ -77,7 +76,7 @@ model Club {
   posts        Post[]
   members      Profile[]    @relation("ClubToProfile")
   orgId        String
-  organization Organization @relation(fields: [orgId], references: [id])
+  organization Organization @relation(fields: [orgId], references: [auth0Id])
 }
 
 model ClubHead {

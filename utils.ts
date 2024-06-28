@@ -1,5 +1,6 @@
 import { getSession } from "@auth0/nextjs-auth0";
 import { PrismaClient } from "@prisma/client";
+import { ModelArg } from "@prisma/client/runtime/library";
 
 export const prisma = new PrismaClient();
 
@@ -39,31 +40,58 @@ export function getGreeting(): String {
   return status;
 }
 
-export const useOrganizationPrisma = async () => {
-  // get the user orgid rq
-  const session = await getSession();
-  const user = session?.user;
-  if (!user) return null;
-  const orgId = user.orgId;
+type OrganizationContext = {
+  orgId?: string;
+};
+
+export const withOrganization = (
+  prisma: PrismaClient,
+  orgId: OrganizationId
+) => {
   return prisma.$extends({
     query: {
       $allModels: {
-        async findMany(args) {
-          args = { ...args, where: { orgId: orgId } };
-        },
-        async findUnique(args) {
-          args = { ...args, where: { orgId: orgId } };
-        },
-        async create(args) {
-          args = { ...args, data: { orgId: orgId } };
-        },
-        async update(args) {
-          args = { ...args, where: { orgId: orgId } };
-        },
-        async delete(args) {
-          args = { ...args, where: { orgId: orgId } };
+        async $allOperations({ model, operation, args, query }) {
+          const modelsWithOrgId = ["Profile", "Post", "Reply", "Club"];
+
+          if (modelsWithOrgId.includes(model)) {
+            if (operation === "findUnique") {
+              // For findUnique, we need to change the operation to findFirst
+              // and add the orgId to the where clause
+              return (prisma[model as keyof PrismaClient] as any).findFirst({
+                ...args,
+                where: {
+                  ...args.where,
+                  orgId,
+                },
+              });
+            }
+            // if the query is fetching data, we need to add the orgId to the where clause
+            if (
+              operation in
+              ["findUnique", "findFirst", "findMany", "count", "aggregate"]
+            ) {
+              return (prisma[model as keyof PrismaClient] as any)[operation]({
+                ...args,
+                where: {
+                  ...args.where,
+                  orgId,
+                },
+              });
+            }
+          }
         },
       },
     },
   });
 };
+
+// Type for extended client
+export type ExtendedPrismaClient = ReturnType<typeof withOrganization>;
+
+// Helper function to create a context
+export const createContext = (
+  orgId: string
+): { context: OrganizationContext } => ({
+  context: { orgId },
+});

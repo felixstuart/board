@@ -2,7 +2,7 @@ import React from "react";
 import ProfileMini from "@/components/profilemini";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import { getProfile } from "@/utils";
-import { prisma } from "@/utils";
+import { useOrganizationRestrictions } from "@/utils";
 import { Club } from "@prisma/client";
 import { permanentRedirect } from "next/navigation";
 
@@ -14,6 +14,7 @@ export default withPageAuthRequired(
 
     async function post(cognitoId: string, formData: FormData) {
       "use server";
+      const prisma = useOrganizationRestrictions();
       console.log("posting");
       const clubName = formData.get("clubName") as string;
       const post = formData.get("post") as string;
