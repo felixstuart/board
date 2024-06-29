@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import IconRow from "./IconRow";
+// import IconRow from "./IconRow";
 import { ProfileMini, DummyProfile } from "./profilemini";
 import Link from "next/link";
 import { useState } from "react";
@@ -33,7 +33,7 @@ const Post = ({ user, post, likedState, via }) => {
         ) : null}
         <div className="space-y-4 pt-4">
           <p className="text-slate-700 text-justify">
-            {postArr.map((str) => {
+            {postArr.map((str: String, index: number) => {
               {
                 /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
               }
@@ -76,7 +76,7 @@ const Post = ({ user, post, likedState, via }) => {
                 return (
                   <Link
                     className="text-indigo-500"
-                    to={`/app/${str.substring(1)}`}
+                    href={`/app/${str.substring(1)}`}
                     key={str[0]}
                   >
                     {str}{" "}
