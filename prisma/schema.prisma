@@ -100,6 +100,9 @@ model Organization {
 
   auth0Id String @unique
 
+  // branding info
+  logoUrl String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
+
   Club    Club[]
   Profile Profile[]
   Post    Post[]
