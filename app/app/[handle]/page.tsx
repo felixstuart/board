@@ -13,10 +13,9 @@ export default async function Page({ params }: { params: { handle: string } }) {
   //   check if its you
   const session = await getSession();
   const user = session!.user;
-  const prisma = withOrganization(defaultPrisma);
+  const prisma = withOrganization(defaultPrisma, user.org_id);
 
   const profile = await prisma!.profile.findFirst({
-    ...createContext(user.org_id),
     where: {
       handle: params!.handle,
     },
@@ -24,7 +23,6 @@ export default async function Page({ params }: { params: { handle: string } }) {
       tweets: true,
     },
   });
-
   const isMe = user!.sub === profile?.cognitoId || false;
 
   if (profile) {

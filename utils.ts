@@ -44,10 +44,7 @@ type OrganizationContext = {
   orgId?: string;
 };
 
-export const withOrganization = (
-  prisma: PrismaClient,
-  orgId: OrganizationId
-) => {
+export const withOrganization = (prisma: PrismaClient, orgId: string) => {
   return prisma.$extends({
     query: {
       $allModels: {
@@ -55,29 +52,55 @@ export const withOrganization = (
           const modelsWithOrgId = ["Profile", "Post", "Reply", "Club"];
 
           if (modelsWithOrgId.includes(model)) {
-            if (operation === "findUnique") {
-              // For findUnique, we need to change the operation to findFirst
-              // and add the orgId to the where clause
-              return (prisma[model as keyof PrismaClient] as any).findFirst({
-                ...args,
-                where: {
-                  ...args.where,
-                  orgId,
-                },
-              });
-            }
-            // if the query is fetching data, we need to add the orgId to the where clause
-            if (
-              operation in
-              ["findUnique", "findFirst", "findMany", "count", "aggregate"]
-            ) {
-              return (prisma[model as keyof PrismaClient] as any)[operation]({
-                ...args,
-                where: {
-                  ...args.where,
-                  orgId,
-                },
-              });
+            switch (operation) {
+              case "findUnique":
+                return (prisma[model as keyof PrismaClient] as any).findFirst({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
+              case "upsert":
+                return (prisma[model as keyof PrismaClient] as any).upsert({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
+              case "delete":
+                return (prisma[model as keyof PrismaClient] as any).delete({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
+              case "update":
+                return (prisma[model as keyof PrismaClient] as any).update({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
+              case "create":
+                return (prisma[model as keyof PrismaClient] as any).create({
+                  ...args,
+                  data: {
+                    ...args.data,
+                    orgId,
+                  },
+                });
+              default:
+                return query({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
             }
           }
         },
