@@ -7,7 +7,7 @@ export default withPageAuthRequired(
     const session = await getSession();
     const user = session!.user;
 
-    const posts = await getRecentPosts();
+    const posts = await getRecentPosts(user.org_id);
     return (
       <main className="divide-y-2">
         <div className="p-4">
