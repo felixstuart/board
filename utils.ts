@@ -14,8 +14,9 @@ export const getProfile = cache(async (id: string) => {
   return profile;
 });
 
-export const getRecentPosts = cache(async () => {
-  const recentPosts = await prisma.post.findMany({
+export const getRecentPosts = cache(async (org_id: string) => {
+  const restrictedPrisma = withOrganization(prisma, org_id);
+  const recentPosts = await restrictedPrisma.post.findMany({
     orderBy: {
       createdAt: "desc",
     },

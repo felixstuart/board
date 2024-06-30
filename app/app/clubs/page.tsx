@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import { getProfile } from "@/utils";
-import { prisma } from "@/utils";
+import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
 export default withPageAuthRequired(
   async function ClubPage() {
     const session = await getSession();
     const auth0User = session?.user;
     const profile = getProfile(auth0User?.sub);
+    const prisma = withOrganization(defaultPrisma, auth0User?.org_id);
 
     const clubs = await prisma.club.findMany({
       include: {
