@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <main className="h-screen">
+    <main className="h-screen relative">
       <div className="p-6">
         <h1 className="font-bold bg-gradient-to-r to-blue-400 from-indigo-500 bg-clip-text text-transparent tracking-wider text-2xl">
           board
@@ -18,6 +18,9 @@ export default function Home() {
             </span>
           </h1>
         </div>
+      </div>
+      <div className="absolute bottom-0 w-full text-center pb-4">
+        <p className="text-gray-600 text-sm">Version 2 - NextJS</p>
       </div>
     </main>
   );
