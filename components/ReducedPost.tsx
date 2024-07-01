@@ -27,7 +27,7 @@ export default function ReducedPost({
     <div className="border-2 rounded-md p-2">
       <div className="p-8">
         <ProfileMini user={profile} />
-        <p className="text-slate-400 text-sm">via {via}</p>
+        {post.clubId && <p className="text-slate-400 text-sm">via {via}</p>}
         <div className="space-y-4 pt-4">
           <p className="text-slate-700 text-justify">
             {postArr.map((str: String, index: number) => {
