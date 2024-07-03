@@ -19,7 +19,6 @@ export default function ReducedPost({
     day: "numeric",
     year: "numeric",
   });
-  // handle the like button
 
   // split the post into an array of strings by spaces
   const postArr = post.data.split(" ");
