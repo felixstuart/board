@@ -5,6 +5,7 @@ import { getProfile } from "@/utils";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 import { Club } from "@prisma/client";
 import { permanentRedirect } from "next/navigation";
+import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
 export default withPageAuthRequired(
   async function Create() {
@@ -51,6 +52,9 @@ export default withPageAuthRequired(
       permanentRedirect("/app");
     }
 
+    const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
+    const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
+
     //   bind the post function to cognitoId and clubName
     const postWithUserID = post.bind(null, user.sub, user.org_id);
 
@@ -84,7 +88,7 @@ export default withPageAuthRequired(
           </div>
           <button
             type="submit"
-            className="bg-indigo-500 rounded-full text-white px-3"
+            className={`${dynamicStyles.background} rounded-full text-white px-3`}
           >
             Post
           </button>

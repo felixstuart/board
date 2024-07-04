@@ -1,13 +1,16 @@
 import Link from "next/link";
 import ProfileMini from "./profilemini";
 import { Profile } from "@prisma/client";
+import { DynamicStyle } from "@/dynamicstyleservice";
 
 export default function ReducedPost({
   profile,
   post,
+  theme,
 }: {
   profile: Profile;
   post: any;
+  theme?: DynamicStyle;
 }): React.ReactElement {
   let via;
   if (post.clubId !== null) {
@@ -25,7 +28,7 @@ export default function ReducedPost({
   return (
     <div className="border-2 rounded-md p-2">
       <div className="p-8">
-        <ProfileMini user={profile} />
+        <ProfileMini user={profile} theme={theme} />
         {post.clubId && <p className="text-slate-400 text-sm">via {via}</p>}
         <div className="space-y-4 pt-4">
           <p className="text-slate-700 text-justify">
@@ -52,14 +55,20 @@ export default function ReducedPost({
                   // return the first part with the special characters
                   // and a second part without them
                   return (
-                    <span className="text-indigo-500" key={index}>
+                    <span
+                      className={theme?.text || "text-indigo-500"}
+                      key={index}
+                    >
                       {strArr[0]}{" "}
                     </span>
                   );
                 } else {
                   // just return it normal
                   return (
-                    <span className="text-indigo-500" key={index}>
+                    <span
+                      className={theme?.text || "text-indigo-500"}
+                      key={index}
+                    >
                       {str}{" "}
                     </span>
                   );
@@ -71,7 +80,7 @@ export default function ReducedPost({
               if (str.startsWith("@")) {
                 return (
                   <Link
-                    className="text-indigo-500"
+                    className={theme?.text || "text-indigo-500"}
                     href={`/app/${str.substring(1)}`}
                     key={str[0]}
                   >

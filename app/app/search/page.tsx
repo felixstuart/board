@@ -1,8 +1,11 @@
 "use client";
 
+import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import ReducedPost from "@/components/ReducedPost";
 import ProfileMini from "@/components/profilemini";
+import { DynamicStyle } from "@/dynamicstyleservice";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useContext } from "react";
 import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
@@ -15,6 +18,8 @@ export default function Page() {
   const [results, setResults] = useState({ posts: [], profiles: [] });
   const [loading, setLoading] = useState(false);
 
+  const theme = useContext(DynamicStyleContext) as DynamicStyle;
+  console.log(theme);
   const handleSearch = useDebouncedCallback((term: string) => {
     console.log(term);
     const params = new URLSearchParams();
@@ -94,7 +99,12 @@ export default function Page() {
             <div className="p-4 space-y-2">
               {results?.posts?.map((post, index) => {
                 return (
-                  <ReducedPost key={index} profile={post.profile} post={post} />
+                  <ReducedPost
+                    key={index}
+                    profile={post.profile}
+                    post={post}
+                    theme={theme}
+                  />
                 );
               })}
             </div>
@@ -103,7 +113,7 @@ export default function Page() {
             </h2>
             <div className="p-4 space-y-2">
               {results?.profiles?.map((profile, index) => {
-                return <ProfileMini key={index} user={profile} />;
+                return <ProfileMini key={index} user={profile} theme={theme} />;
               })}
             </div>
           </div>

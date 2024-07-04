@@ -1,8 +1,15 @@
 import React from "react";
 import Link from "next/link";
 import { Profile } from "@prisma/client";
+import { DynamicStyle } from "@/dynamicstyleservice";
 // import { CheckBadgeIcon as Verified } from "@heroicons/react/24/outline"
-export default function ProfileMini({ user }: { user: Profile }) {
+export default function ProfileMini({
+  user,
+  theme,
+}: {
+  user: Profile;
+  theme?: DynamicStyle;
+}) {
   return (
     <div>
       <div className="flex flex-nowrap items-center align-center">
@@ -13,9 +20,7 @@ export default function ProfileMini({ user }: { user: Profile }) {
         <div className="pl-4 float-right dark:text-slate-50">
           <Link href={`/app/${user.handle}`}>
             <p>{user.username}</p>
-            <p className="text-sm text-indigo-600 dark:text-indigo-500">
-              @{user.handle}
-            </p>
+            <p className={`text-sm ${theme?.text}`}>@{user.handle}</p>
           </Link>
         </div>
       </div>
