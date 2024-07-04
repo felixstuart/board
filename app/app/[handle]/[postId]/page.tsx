@@ -5,6 +5,7 @@ import {
 } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
+import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
 export default async function Page({
   params,
@@ -14,6 +15,9 @@ export default async function Page({
   const session = await getSession();
   const user = session!.user;
   const prisma = withOrganization(defaultPrisma, user.orgId);
+
+  const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
+  const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
 
   const post = await prisma!.post.findFirst({
     where: {
@@ -28,7 +32,11 @@ export default async function Page({
   return (
     <main className="divide-y-2">
       <div className="p-4">
-        <ReducedPost profile={post?.profile!} post={post} />
+        <ReducedPost
+          profile={post?.profile!}
+          post={post}
+          theme={dynamicStyles}
+        />
       </div>
     </main>
   );

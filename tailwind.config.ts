@@ -1,5 +1,35 @@
 import type { Config } from "tailwindcss";
 
+function generateColorClasses(prefix: string, colors: string[]): string[] {
+  const shades = [
+    "50",
+    "100",
+    "200",
+    "300",
+    "400",
+    "500",
+    "600",
+    "700",
+    "800",
+    "900",
+  ];
+  return colors.flatMap((color) =>
+    shades.map((shade) => `${prefix}-${color}-${shade}`)
+  );
+}
+
+// Define your color names here
+const colorNames = [
+  "gray",
+  "red",
+  "yellow",
+  "green",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+];
+
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -15,6 +45,10 @@ const config: Config = {
       },
     },
   },
+  safelist: [
+    ...generateColorClasses("text", colorNames),
+    ...generateColorClasses("bg", colorNames),
+  ],
   plugins: [],
 };
 export default config;

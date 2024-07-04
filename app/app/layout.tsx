@@ -1,9 +1,10 @@
 import { Tabs } from "@/components/tabs";
 import { getSession } from "@auth0/nextjs-auth0";
-import { getProfile, organizationBranding, prisma } from "@/utils";
+import { getProfile, prisma } from "@/utils";
+import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import ProfileMini from "@/components/profilemini";
 import { redirect } from "next/dist/server/api-utils";
-
+import DynamicStyleProvider, { DynamicStyleContext } from "../dynamicstylecontext";
 export default async function Layout({
   children,
 }: {
@@ -13,17 +14,26 @@ export default async function Layout({
   const user = session?.user;
   const profile = await getProfile(user?.sub);
 
+  // dynamic styles
+  const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
+  const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
+  console.log(dynamicStyles);
+
   return (
     <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-800">
       <div className="h-screen">
         <div className="fixed w-1/4 p-4">
-          <Tabs role="admin" />
+          <Tabs role="admin" dynamicStyles={dynamicStyles} />
           <div className="fixed bottom-0 py-4">
-            {profile && <ProfileMini user={profile} />}
+            {profile && <ProfileMini user={profile} theme={dynamicStyles} />}
           </div>
         </div>
       </div>
-      <div className="overflow-y-scroll col-span-2">{children}</div>
+      <div className="overflow-y-scroll col-span-2">
+        <DynamicStyleProvider value={dynamicStyles}>
+          {children}
+        </DynamicStyleProvider>
+      </div>
       <div className="p-4">
         <div className="fixed w-1/4"></div>
       </div>

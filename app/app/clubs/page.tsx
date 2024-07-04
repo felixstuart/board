@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import { getProfile } from "@/utils";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
+import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
 export default withPageAuthRequired(
   async function ClubPage() {
@@ -9,6 +10,10 @@ export default withPageAuthRequired(
     const auth0User = session?.user;
     const profile = getProfile(auth0User?.sub);
     const prisma = withOrganization(defaultPrisma, auth0User?.org_id);
+
+    const dynamicStyleTemplate = await getDynamicStyle(auth0User?.org_id);
+    const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
+    console.log(dynamicStyles);
 
     const clubs = await prisma.club.findMany({
       include: {
@@ -101,27 +106,29 @@ export default withPageAuthRequired(
               ))} */}
             </div>
           </div>
-        </div>
-        <div className="p-4">
-          <Link href="./create">
-            <span className="text-indigo-400 flex flex-nowrap items-center">
-              Create a Club{" "}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="size-4"
+          <div className="p-4">
+            <Link href="./create">
+              <span
+                className={`${dynamicStyles.text} flex flex-nowrap items-center`}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
-                />
-              </svg>
-            </span>
-          </Link>
+                Create a Club{" "}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-4"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+                  />
+                </svg>
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
     );

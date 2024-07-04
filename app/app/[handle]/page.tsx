@@ -8,6 +8,7 @@ import ReducedPost from "@/components/ReducedPost";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import RotatingCog from "@/components/RotatingCog";
 import Link from "next/link";
+import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
 export default async function Page({ params }: { params: { handle: string } }) {
   //   check if its you
@@ -15,12 +16,19 @@ export default async function Page({ params }: { params: { handle: string } }) {
   const user = session!.user;
   const prisma = withOrganization(defaultPrisma, user.org_id);
 
+  const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
+  const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
+
   const profile = await prisma!.profile.findFirst({
     where: {
       handle: params!.handle,
     },
     include: {
-      tweets: true,
+      tweets: {
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
     },
   });
   const isMe = user!.sub === profile?.cognitoId || false;
@@ -46,7 +54,9 @@ export default async function Page({ params }: { params: { handle: string } }) {
                 <p className="text-gray-400 text-sm capitalize">
                   {profile.role}
                 </p>
-                <p className="text-sm text-indigo-600">@{profile.handle}</p>
+                <p className={`text-sm ${dynamicStyles.text}`}>
+                  @{profile.handle}
+                </p>
               </div>
               <div className="float-right text-slate-600 dark:text-slate-50">
                 <Link href="/api/auth/logout">
@@ -60,7 +70,12 @@ export default async function Page({ params }: { params: { handle: string } }) {
           {profile.tweets.map((post, index) => {
             return (
               <div key={index}>
-                <ReducedPost profile={profile} post={post} key={index} />
+                <ReducedPost
+                  profile={profile}
+                  post={post}
+                  key={index}
+                  theme={dynamicStyles}
+                />
               </div>
             );
           })}

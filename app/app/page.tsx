@@ -1,11 +1,15 @@
 import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
 import { getRecentPosts, getGreeting } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
+import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 
 export default withPageAuthRequired(
   async function HomePage() {
     const session = await getSession();
     const user = session!.user;
+
+    const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
+    const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
 
     const posts = await getRecentPosts(user.org_id);
     return (
@@ -19,7 +23,12 @@ export default withPageAuthRequired(
           {posts.map((post, index) => {
             return (
               <div key={index}>
-                <ReducedPost profile={post.profile!} post={post} key={index} />
+                <ReducedPost
+                  profile={post.profile!}
+                  post={post}
+                  key={index}
+                  theme={dynamicStyles}
+                />
               </div>
             );
           })}

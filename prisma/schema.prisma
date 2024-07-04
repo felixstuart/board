@@ -101,7 +101,9 @@ model Organization {
   auth0Id String @unique
 
   // branding info
-  logoUrl String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
+  logoUrl         String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
+  brandColor      String @default("indigo")
+  brandBrightness String @default("500")
 
   Club    Club[]
   Profile Profile[]

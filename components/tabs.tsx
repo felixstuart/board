@@ -1,8 +1,15 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { type DynamicStyle } from "@/dynamicstyleservice";
 
-export const Tabs = ({ role }: { role: String }) => {
+export const Tabs = ({
+  role,
+  dynamicStyles,
+}: {
+  role: String;
+  dynamicStyles: DynamicStyle;
+}) => {
   const [tab, setActive] = React.useState(0);
 
   const handleClick = (tabNum: number) => {
@@ -11,8 +18,7 @@ export const Tabs = ({ role }: { role: String }) => {
   const tabStyles = {
     inactive:
       "font-bold hover:bg-slate-100 rounded-lg p-4 dark:hover:bg-slate-700 dark:text-white bg-slate-50 flex flex-nowrap items-center space-x-4 dark:bg-slate-600",
-    active:
-      "font-bold  rounded-lg p-4 text-white bg-indigo-500 flex flex-nowrap items-center space-x-4",
+    active: `font-bold rounded-lg p-4 text-white flex flex-nowrap items-center space-x-4 ${dynamicStyles.background}`,
   };
   return (
     <ul className="space-y-2">
