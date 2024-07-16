@@ -36,8 +36,8 @@ export function getGreeting(): String {
     hours < 12
       ? "Morning"
       : hours <= 18 && hours >= 12
-      ? "Afternoon"
-      : "Evening";
+        ? "Afternoon"
+        : "Evening";
   return status;
 }
 
@@ -91,17 +91,15 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
                   ...args,
                   data: {
                     ...args.data,
-                    orgId,
+                    Organization: {
+                      connect: {
+                        auth0Id: orgId,
+                      },
+                    },
                   },
                 });
               default:
-                return query({
-                  ...args,
-                  where: {
-                    ...args.where,
-                    orgId,
-                  },
-                });
+                return query;
             }
           }
         },
