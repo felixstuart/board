@@ -26,7 +26,7 @@ export default function ReducedPost({
   // split the post into an array of strings by spaces
   const postArr = post.data.split(" ");
   return (
-    <div className="border-2 rounded-md p-2">
+    <div className="border-2 rounded-md p-2 dark:border-slate-600">
       <div className="p-8">
         <ProfileMini user={profile} theme={theme} />
         {post.clubId && <p className="text-slate-400 text-sm">via {via}</p>}

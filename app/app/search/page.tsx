@@ -19,7 +19,7 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
 
   const theme = useContext(DynamicStyleContext) as DynamicStyle;
-  console.log(theme);
+  
   const handleSearch = useDebouncedCallback((term: string) => {
     console.log(term);
     const params = new URLSearchParams();
@@ -80,7 +80,7 @@ export default function Page() {
             placeholder="Let's find something"
             onChange={(e) => handleSearch(e.target.value)}
             defaultValue={searchParams.get("query")?.toString()}
-            className="w-full h-full outline-none rounded-full px-2"
+            className="w-full h-full outline-none rounded-full px-2 dark:bg-slate-800 text-white"
           />
         </div>
         <br />
@@ -88,7 +88,7 @@ export default function Page() {
           Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse bg-slate-100 rounded-full w-full h-8 mb-2"
+              className="animate-pulse bg-slate-100 dark:bg-slate-600 rounded-full w-full h-8 mb-2"
             ></div>
           ))}
         {searchTerm && !loading && (
@@ -97,7 +97,7 @@ export default function Page() {
               Posts
             </h2>
             <div className="p-4 space-y-2">
-              {results?.posts?.map((post, index) => {
+              {results?.posts?.map((post: any, index) => {
                 return (
                   <ReducedPost
                     key={index}

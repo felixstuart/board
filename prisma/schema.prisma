@@ -30,7 +30,7 @@ model Profile {
 
 model Post {
   id           String       @id @unique @default(cuid())
-  data         String
+  postData     String
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   userId       String?

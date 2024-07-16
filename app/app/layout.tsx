@@ -4,7 +4,10 @@ import { getProfile, prisma } from "@/utils";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import ProfileMini from "@/components/profilemini";
 import { redirect } from "next/dist/server/api-utils";
-import DynamicStyleProvider, { DynamicStyleContext } from "../dynamicstylecontext";
+import DynamicStyleProvider, {
+  DynamicStyleContext,
+} from "../dynamicstylecontext";
+import ProfileProvider from "../profilecontext";
 export default async function Layout({
   children,
 }: {
@@ -17,10 +20,9 @@ export default async function Layout({
   // dynamic styles
   const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
   const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
-  console.log(dynamicStyles);
 
   return (
-    <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-800">
+    <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-950">
       <div className="h-screen">
         <div className="fixed w-1/4 p-4">
           <Tabs role="admin" dynamicStyles={dynamicStyles} />
@@ -31,7 +33,7 @@ export default async function Layout({
       </div>
       <div className="overflow-y-scroll col-span-2">
         <DynamicStyleProvider value={dynamicStyles}>
-          {children}
+          <ProfileProvider value={profile}>{children}</ProfileProvider>
         </DynamicStyleProvider>
       </div>
       <div className="p-4">
