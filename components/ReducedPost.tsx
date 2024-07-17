@@ -24,7 +24,7 @@ export default function ReducedPost({
   });
 
   // split the post into an array of strings by spaces
-  const postArr = post.data.split(" ");
+  const postArr = post.postData.split(" ");
   return (
     <div className="border-2 rounded-md p-2 dark:border-slate-600">
       <div className="p-8">

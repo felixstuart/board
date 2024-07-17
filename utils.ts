@@ -98,8 +98,16 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
                     },
                   },
                 });
+              case "findMany":
+                return (prisma[model as keyof PrismaClient] as any).findMany({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
               default:
-                return query;
+                return query(args);
             }
           }
         },
