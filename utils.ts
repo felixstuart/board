@@ -23,6 +23,7 @@ export const getRecentPosts = cache(async (org_id: string) => {
     include: {
       profile: true,
       club: true,
+      likedBy: true,
     },
   });
   return recentPosts;
@@ -52,6 +53,22 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
         async $allOperations({ model, operation, args, query }) {
           const modelsWithOrgId = ["Profile", "Post", "Reply", "Club"];
 
+          if (model === "Post" && operation === "findMany") {
+            return (prisma[model as keyof PrismaClient] as any).findMany({
+              ...args,
+              where: {
+                ...args.where,
+                orgId,
+              },
+              include: {
+                ...args.include,
+                likedBy: true,
+              },
+              orderBy: {
+                createdAt: "desc",
+              },
+            });
+          }
           if (modelsWithOrgId.includes(model)) {
             switch (operation) {
               case "findUnique":
@@ -98,8 +115,16 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
                     },
                   },
                 });
+              case "findMany":
+                return (prisma[model as keyof PrismaClient] as any).findMany({
+                  ...args,
+                  where: {
+                    ...args.where,
+                    orgId,
+                  },
+                });
               default:
-                return query;
+                return query(args);
             }
           }
         },
