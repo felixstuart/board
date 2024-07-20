@@ -19,7 +19,7 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
 
   const theme = useContext(DynamicStyleContext) as DynamicStyle;
-  
+
   const handleSearch = useDebouncedCallback((term: string) => {
     console.log(term);
     const params = new URLSearchParams();
@@ -80,7 +80,7 @@ export default function Page() {
             placeholder="Let's find something"
             onChange={(e) => handleSearch(e.target.value)}
             defaultValue={searchParams.get("query")?.toString()}
-            className="w-full h-full outline-none rounded-full px-2 dark:bg-slate-800 text-white"
+            className="w-full h-full outline-none rounded-full px-2 dark:bg-slate-800 dark:text-white"
           />
         </div>
         <br />

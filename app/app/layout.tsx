@@ -22,7 +22,7 @@ export default async function Layout({
   const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
 
   return (
-    <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-950">
+    <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-900">
       <div className="h-screen">
         <div className="fixed w-1/4 p-4">
           <Tabs role="admin" dynamicStyles={dynamicStyles} />

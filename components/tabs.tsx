@@ -1,7 +1,8 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { type DynamicStyle } from "@/dynamicstyleservice";
+import { usePathname } from "next/navigation";
 
 export const Tabs = ({
   role,
@@ -10,7 +11,27 @@ export const Tabs = ({
   role: String;
   dynamicStyles: DynamicStyle;
 }) => {
-  const [tab, setActive] = React.useState(0);
+  const path = usePathname();
+
+  const [tab, setActive] = React.useState(() => {
+    const strippedPath = path.split("/app/")[1];
+    switch (strippedPath) {
+      case "":
+        setActive(0);
+      case "explore":
+        return 1;
+      case "search":
+        return 2;
+      case "clubs":
+        return 3;
+      case "moderate":
+        return 4;
+      case "management":
+        return 5;
+      default:
+        return 0;
+    }
+  });
 
   const handleClick = (tabNum: number) => {
     setActive(tabNum);
@@ -20,6 +41,7 @@ export const Tabs = ({
       "font-bold hover:bg-slate-100 rounded-lg p-4 dark:hover:bg-slate-700 dark:text-white bg-slate-50 flex flex-nowrap items-center space-x-4 dark:bg-slate-600",
     active: `font-bold rounded-lg p-4 text-white flex flex-nowrap items-center space-x-4 ${dynamicStyles.background}`,
   };
+
   return (
     <ul className="space-y-2">
       <Link
