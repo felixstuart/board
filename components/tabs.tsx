@@ -14,22 +14,22 @@ export const Tabs = ({
   const path = usePathname();
 
   const [tab, setActive] = React.useState(() => {
-    const strippedPath = path.split("/app/")[1];
+    const strippedPath = path.split("/app")[1];
     switch (strippedPath) {
       case "":
-        setActive(0);
-      case "explore":
+        return 0;
+      case "/explore":
         return 1;
-      case "search":
+      case "/search":
         return 2;
-      case "clubs":
+      case "/clubs":
         return 3;
-      case "moderate":
+      case "/moderate":
         return 4;
-      case "management":
+      case "/management":
         return 5;
       default:
-        return 0;
+        return null;
     }
   });
 
@@ -41,6 +41,33 @@ export const Tabs = ({
       "font-bold hover:bg-slate-100 rounded-lg p-4 dark:hover:bg-slate-700 dark:text-white bg-slate-50 flex flex-nowrap items-center space-x-4 dark:bg-slate-600",
     active: `font-bold rounded-lg p-4 text-white flex flex-nowrap items-center space-x-4 ${dynamicStyles.background}`,
   };
+
+  useEffect(() => {
+    const strippedPath = path.split("/app")[1];
+    console.log(strippedPath);
+    switch (strippedPath) {
+      case "":
+        setActive(0);
+        break;
+      case "/explore":
+        setActive(1);
+        break;
+      case "/search":
+        setActive(2);
+        break;
+      case "/clubs":
+        setActive(3);
+        break;
+      case "/moderate":
+        setActive(4);
+        break;
+      case "/management":
+        setActive(5);
+        break;
+      default:
+        setActive(null);
+    }
+  }, [path]);
 
   return (
     <ul className="space-y-2">

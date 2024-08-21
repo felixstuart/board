@@ -21,7 +21,6 @@ export default function Page() {
   const theme = useContext(DynamicStyleContext) as DynamicStyle;
 
   const handleSearch = useDebouncedCallback((term: string) => {
-    console.log(term);
     const params = new URLSearchParams();
     if (term) {
       params.set("query", term);
