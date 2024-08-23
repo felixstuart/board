@@ -99,7 +99,6 @@ model Organization {
   name String @unique
 
   auth0Id String @unique
-  tenant  String @unique
 
   // branding info
   logoUrl         String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
