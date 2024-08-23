@@ -4,10 +4,8 @@ import { getProfile, prisma } from "@/utils";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import ProfileMini from "@/components/profilemini";
 import { redirect } from "next/dist/server/api-utils";
-import DynamicStyleProvider, {
-  DynamicStyleContext,
-} from "../dynamicstylecontext";
-import ProfileProvider from "../profilecontext";
+import DynamicStyleProvider, { DynamicStyleContext } from "../dynamicstylecontext";
+
 export default async function Layout({
   children,
 }: {
