@@ -6,8 +6,8 @@ import ProfileMini from "@/components/profilemini";
 import { redirect } from "next/dist/server/api-utils";
 import DynamicStyleProvider, {
   DynamicStyleContext,
-} from "../dynamicstylecontext";
-import ProfileProvider from "../profilecontext";
+} from "@/app/dynamicstylecontext";
+import ProfileProvider from "@/app/profilecontext";
 export default async function Layout({
   children,
 }: {
