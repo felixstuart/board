@@ -28,6 +28,11 @@ export default async function Page({ params }: { params: { handle: string } }) {
         orderBy: {
           createdAt: "desc",
         },
+        include: {
+          likedBy: true,
+          profile: true,
+          club: true,
+        },
       },
     },
   });
@@ -69,7 +74,7 @@ export default async function Page({ params }: { params: { handle: string } }) {
         <div>
           {profile.tweets.map((post, index) => {
             return (
-              <div key={index}>
+              <div key={index} className="p-4">
                 <ReducedPost
                   profile={profile}
                   post={post}

@@ -21,7 +21,7 @@ export const GET = withApiAuthRequired(async function GET(
 
   const posts = await prisma.post.findMany({
     where: {
-      data: {
+      postData: {
         contains: query,
         mode: "insensitive",
       },

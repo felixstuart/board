@@ -1,7 +1,8 @@
 import Link from "next/link";
 import ProfileMini from "./profilemini";
-import { Profile } from "@prisma/client";
+import { Post, Profile } from "@prisma/client";
 import { DynamicStyle } from "@/dynamicstyleservice";
+import LikeButton from "./LikeButton";
 
 export default function ReducedPost({
   profile,
@@ -9,7 +10,7 @@ export default function ReducedPost({
   theme,
 }: {
   profile: Profile;
-  post: any;
+  post: Post & { club?: { name: string }; likedBy: Profile[] };
   theme?: DynamicStyle;
 }): React.ReactElement {
   let via;
@@ -23,15 +24,16 @@ export default function ReducedPost({
     year: "numeric",
   });
 
+  const liked = (profile: Profile) => profile.id === post.userId;
   // split the post into an array of strings by spaces
-  const postArr = post.data.split(" ");
+  const postArr = post.postData.split(" ");
   return (
-    <div className="border-2 rounded-md p-2">
+    <div className="border-2 rounded-md p-2 dark:border-slate-800">
       <div className="p-8">
         <ProfileMini user={profile} theme={theme} />
         {post.clubId && <p className="text-slate-400 text-sm">via {via}</p>}
         <div className="space-y-4 pt-4">
-          <p className="text-slate-700 text-justify">
+          <p className="text-slate-700 text-justify dark:text-white">
             {postArr.map((str: String, index: number) => {
               {
                 /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
@@ -103,7 +105,11 @@ export default function ReducedPost({
             })}
           </p>
           <div className="flex flex-nowrap">
-            <div className="float-left px-4">
+            <div className="flex space-x-4 ">
+              <LikeButton
+                initialLikedState={post.likedBy.some(liked)}
+                postId={post.id}
+              />
               <p className="text-slate-400">{dateStr}</p>
             </div>
           </div>

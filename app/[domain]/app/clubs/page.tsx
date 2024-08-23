@@ -107,7 +107,7 @@ export default withPageAuthRequired(
             </div>
           </div>
           <div className="p-4">
-            <Link href="./create">
+            <Link href="./clubs/create">
               <span
                 className={`${dynamicStyles.text} flex flex-nowrap items-center`}
               >
