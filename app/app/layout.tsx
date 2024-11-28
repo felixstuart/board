@@ -6,8 +6,9 @@ import ProfileMini from "@/components/profilemini";
 import { redirect } from "next/dist/server/api-utils";
 import DynamicStyleProvider, {
   DynamicStyleContext,
-} from "../dynamicstylecontext";
-import ProfileProvider from "../profilecontext";
+} from "@/app/dynamicstylecontext";
+import ProfileProvider from "@/app/profilecontext";
+import Link from "next/link";
 export default async function Layout({
   children,
 }: {
@@ -27,6 +28,7 @@ export default async function Layout({
         <div className="fixed w-1/4 p-4">
           <Tabs role="admin" dynamicStyles={dynamicStyles} />
           <div className="fixed bottom-0 py-4">
+            <Link href="/compose" as="/compose" prefetch={false} />
             {profile && <ProfileMini user={profile} theme={dynamicStyles} />}
           </div>
         </div>

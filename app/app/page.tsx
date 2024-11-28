@@ -2,6 +2,7 @@ import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
 import { getRecentPosts, getGreeting } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
+import Link from "next/link";
 
 export default withPageAuthRequired(
   async function HomePage() {
@@ -20,6 +21,10 @@ export default withPageAuthRequired(
           </h1>
         </div>
         <div className="p-4 space-y-2">
+          <Link href="/compose" className="text-white">
+            compose
+          </Link>
+
           {posts.map((post, index) => {
             return (
               <div key={index}>
