@@ -7,11 +7,14 @@ import {
   generateDynamicStyles,
   getDynamicStyle,
 } from "@/dynamicstyleservice";
+import Link from "next/link";
 
 export default async function Layout({
   children,
+  invite
 }: {
   children: React.ReactNode;
+  invite: React.ReactNode;
 }) {
   // grab dynamic styles
   const session = await getSession();
@@ -30,6 +33,8 @@ export default async function Layout({
       </div>
       <div className="flex flex-grow items-center justify-center">
         {children}
+        <Link href="/invite">Open modal</Link>
+        {invite}
       </div>
     </main>
   );

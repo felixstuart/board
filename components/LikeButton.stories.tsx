@@ -14,6 +14,7 @@ type Story = StoryObj<typeof meta>;
 export const Liked: Story = {
   args: {
     initialLikedState: true,
+    postId: "1",
     onLikeUpdate: fn(),
   },
 };
@@ -21,6 +22,7 @@ export const Liked: Story = {
 export const NotLiked: Story = {
   args: {
     initialLikedState: false,
+    postId: "1",
     onLikeUpdate: fn(),
   },
 };

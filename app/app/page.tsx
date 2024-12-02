@@ -21,7 +21,7 @@ export default withPageAuthRequired(
           </h1>
         </div>
         <div className="p-4 space-y-2">
-          <Link href="/compose" className="text-white">
+          <Link href="/app/compose" passHref>
             compose
           </Link>
 

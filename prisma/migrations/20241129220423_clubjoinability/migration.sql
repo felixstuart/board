@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Club" ADD COLUMN     "joinCode" VARCHAR(6) NOT NULL DEFAULT '',
+ADD COLUMN     "joinable" BOOLEAN NOT NULL DEFAULT true;
