@@ -26,15 +26,20 @@ export default async function Page({
     include: {
       profile: true,
       replies: true,
+      likedBy: true,
     },
   });
+
+  if (!post) {
+    return <div>Post not found</div>;
+  }
 
   return (
     <main className="divide-y-2">
       <div className="p-4">
         <ReducedPost
-          profile={post?.profile!}
-          post={post}
+          profile={post.profile!}
+          post={post!}
           theme={dynamicStyles}
         />
       </div>

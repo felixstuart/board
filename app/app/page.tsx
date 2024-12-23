@@ -21,20 +21,16 @@ export default withPageAuthRequired(
           </h1>
         </div>
         <div className="p-4 space-y-2">
-          <Link href="/app/compose" passHref>
-            compose
-          </Link>
-
           {posts.map((post, index) => {
             return (
-              <div key={index}>
+              <Link href={`app/${post.profile?.handle}/${post.id}`} passHref key={index}>
                 <ReducedPost
                   profile={post.profile!}
                   post={post}
                   key={index}
                   theme={dynamicStyles}
                 />
-              </div>
+              </Link>
             );
           })}
         </div>
