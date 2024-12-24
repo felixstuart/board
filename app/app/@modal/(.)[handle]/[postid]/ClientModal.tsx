@@ -38,11 +38,8 @@ export default function ClientModal({
   }
 
   return createPortal(
-    <div className="fixed inset-0 dark:bg-white dark:bg-opacity-20 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-hidden felx">
-      <dialog
-        ref={dialogRef}
-        className="rounded-md w-1/2 border-2 border-slate-100 dark:border-slate-600 p-8 dark:bg-slate-800"
-      >
+    <div className="fixed inset-0 dark:bg-white dark:bg-opacity-20 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-hidden">
+      <dialog ref={dialogRef} className="rounded-md w-1/2">
         {/* "X" button in the top-right corner */}
         <button
           type="button"

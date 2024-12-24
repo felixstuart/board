@@ -3,6 +3,7 @@ import { getRecentPosts, getGreeting } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import Link from "next/link";
+import ModalTrigger from "@/components/ModalTrigger";
 
 export default withPageAuthRequired(
   async function HomePage() {
@@ -23,14 +24,16 @@ export default withPageAuthRequired(
         <div className="p-4 space-y-2">
           {posts.map((post, index) => {
             return (
-              <Link href={`app/${post.profile?.handle}/${post.id}`} passHref key={index}>
-                <ReducedPost
-                  profile={post.profile!}
-                  post={post}
-                  key={index}
-                  theme={dynamicStyles}
-                />
-              </Link>
+              <div key={index}>
+                <ModalTrigger link={`/app/${post.profile?.handle}/${post.id}`}>
+                  <ReducedPost
+                    profile={post.profile!}
+                    post={post}
+                    key={index}
+                    theme={dynamicStyles}
+                  />
+                </ModalTrigger>
+              </div>
             );
           })}
         </div>

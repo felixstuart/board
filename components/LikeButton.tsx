@@ -55,7 +55,13 @@ export default function LikeButton({
 
   return (
     <div>
-      <button onClick={() => setLiked(!liked)}>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          setLiked(!liked);
+        }}
+      >
         {liked ? (
           <motion.svg
             ref={buttonRef}

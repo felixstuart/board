@@ -1,6 +1,12 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+interface Section {
+  id: number;
+  title: string;
+  bgColor: string;
+}
+
 export default async function Home() {
   const headersList = await headers();
   const hostname = headersList.get("host");
@@ -8,6 +14,7 @@ export default async function Home() {
   if (hostname!.split(".").length >= 2) {
     redirect(`http://${hostname}/app`);
   }
+
   return (
     <main className="h-screen relative">
       <div className="p-6">

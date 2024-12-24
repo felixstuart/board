@@ -19,8 +19,8 @@ export default function ProfileMini({
         ></img>
         <div className="pl-4 float-right dark:text-slate-50">
           <Link href={`/app/${user.handle}`}>
-            <p>{user.username}</p>
-            <p className={`text-sm ${theme?.text}`}>@{user.handle}</p>
+            <div>{user.username}</div>
+            <div className={`text-sm ${theme?.text}`}>@{user.handle}</div>
           </Link>
         </div>
       </div>
