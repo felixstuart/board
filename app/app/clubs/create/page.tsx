@@ -68,7 +68,7 @@ export default function Page() {
     if (errors.slug) {
       setSlug(slug + "-" + Math.random().toString(36).substring(2, 6));
     }
-  }, [errors.slug]);
+  }, [errors.slug, ]);
 
   const createClubWithOptions = createClub.bind(
     null,

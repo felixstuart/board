@@ -1,7 +1,6 @@
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 import { getSession } from "@auth0/nextjs-auth0";
 import image from "next/image";
-import * as Switch from "@radix-ui/react-switch";
 import PublicPrivateSwtich from "@/components/PublicPrivateSwitch";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 import Link from "next/link";

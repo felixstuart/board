@@ -1,16 +1,8 @@
 "use client";
 
-import { useContext, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import ProfileMini from "@/components/profilemini";
-import { DynamicStyle } from "@/dynamicstyleservice";
-import ReducedPostWrapper from "./ReducedPostWrapper";
-import { DynamicStyleContext } from "@/app/dynamicstylecontext";
-import { ProfileContext } from "@/app/profilecontext";
-import { useUser } from "@auth0/nextjs-auth0/client";
-import { Profile } from "@prisma/client";
-import { profile } from "console";
 
 export default function ClientModal({
   children,
@@ -19,14 +11,6 @@ export default function ClientModal({
 }) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  const { user } = useUser();
-  const dynamicStyles = useContext(DynamicStyleContext) as DynamicStyle;
-  const profile = useContext(ProfileContext) as Profile & {
-    clubs?: { name: string }[];
-  };
-  if (!profile) return null;
-
   useEffect(() => {
     if (!dialogRef.current?.open) {
       dialogRef.current?.showModal();

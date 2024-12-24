@@ -2,6 +2,7 @@
 import {
   ElementRef,
   FormEvent,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -35,7 +36,7 @@ export default function ComposeModal() {
     setContent(text);
   };
 
-  const highlightText = (text: string) => {
+  const highlightText = useCallback((text: string) => {
     const mentions = /@\w+/g;
     const hashtags = /#\w+/g;
     return text
@@ -49,7 +50,7 @@ export default function ComposeModal() {
         (match) =>
           `<span class="${dynamicStyles.background} bg-opacity-50 ${dynamicStyles.text} rounded-md p-1">${match}</span>`
       );
-  };
+  }, []);
 
   useEffect(() => {
     if (inputRef.current) {
@@ -63,10 +64,9 @@ export default function ComposeModal() {
       sel!.removeAllRanges();
       sel!.addRange(range);
     }
-  }, [content]);
+  }, [content, highlightText]);
 
   const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
-  if (!profile) return null;
 
   const router = useRouter();
   const dialogRef = useRef<ElementRef<"dialog">>(null);
@@ -83,37 +83,37 @@ export default function ComposeModal() {
 
   return createPortal(
     <div className="fixed inset-0 dark:bg-white dark:bg-opacity-20 bg-black bg-opacity-50 items-center justify-center z-50">
-    <dialog
-      ref={dialogRef}
-      className="relative w-1/2 h-1/4 rounded-md border-2 border-slate-100 dark:border-slate-600 p-8 dark:bg-slate-800"
-    >
-      {/* "X" button in the top-right corner */}
-      <button
-        type="button"
-        className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
-        onClick={onDismiss}
+      <dialog
+        ref={dialogRef}
+        className="relative w-1/2 h-1/4 rounded-md border-2 border-slate-100 dark:border-slate-600 p-8 dark:bg-slate-800"
       >
-        ×
-      </button>
+        {/* "X" button in the top-right corner */}
+        <button
+          type="button"
+          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
+          onClick={onDismiss}
+        >
+          ×
+        </button>
 
-      <form action={postWithUserID} className="w-full h-full">
-        <div>
-          <ProfileMini user={profile} theme={dynamicStyles} />
+        <form action={postWithUserID} className="w-full h-full">
+          <div>
+            <ProfileMini user={profile} theme={dynamicStyles} />
 
-          <p className="text-slate-400 text-sm py-2 space-x-16">
-            via
-            <select
-              className="border border-gray-300 rounded-md text-slate-400 px-2 bg-white hover:border-gray-400 focus:outline-none appearance-none"
-              name="clubName"
-            >
-              {profile!.clubs?.map((club) => (
-                <option key={club.name} value={club.name}>
-                  {club.name}
-                </option>
-              ))}
-              <option>None</option>
-            </select>
-          </p>
+            <p className="text-slate-400 text-sm py-2 space-x-16">
+              via
+              <select
+                className="border border-gray-300 rounded-md text-slate-400 px-2 bg-white hover:border-gray-400 focus:outline-none appearance-none"
+                name="clubName"
+              >
+                {profile!.clubs?.map((club) => (
+                  <option key={club.name} value={club.name}>
+                    {club.name}
+                  </option>
+                ))}
+                <option>None</option>
+              </select>
+            </p>
             <div className="p-4 w-full h-full">
               <label className="flex w-full flex-col">
                 <div

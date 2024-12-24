@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
 import ComposeButton from './ComposeButton';
+import { DynamicStyle } from '@/dynamicstyleservice';
 
 const meta = {
   component: ComposeButton,

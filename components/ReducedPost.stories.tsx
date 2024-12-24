@@ -27,7 +27,7 @@ export const Default: Story = {
     post: {
       postData: "Storybook!!",
       likedBy: [],
-      postId: "1",
+      id: "1",
       createdAt: new Date(),
       updatedAt: new Date(),
       userId: "xxxx-xxxx-xxxx-xxxx",
