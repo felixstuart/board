@@ -48,6 +48,9 @@ const config: Config = {
   safelist: [
     ...generateColorClasses("text", colorNames),
     ...generateColorClasses("bg", colorNames),
+    {
+      pattern: /bg-(red|indigo|blue)-(100|200|300|400|500|600|700|800|900)/,
+    },
   ],
   plugins: [],
 };

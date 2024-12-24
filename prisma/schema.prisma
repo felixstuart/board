@@ -72,6 +72,8 @@ model Club {
   updatedAt    DateTime     @updatedAt
   name         String       @unique
   linkname     String       @unique
+  joinable     Boolean      @default(true)
+  joinCode     String       @default("") @db.VarChar(6)
   heads        ClubHead[]
   posts        Post[]
   members      Profile[]    @relation("ClubToProfile")

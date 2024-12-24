@@ -13,6 +13,9 @@ export default function ProgressBar({
 }) {
   const pathname = usePathname();
 
+  if(pathname.indexOf("invite") > -1) {
+    progress = 90;
+  }
   return (
     <Progress.Root
       className="relative overflow-hidden bg-slate-200 rounded-full w-full h-7"

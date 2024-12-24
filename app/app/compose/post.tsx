@@ -49,5 +49,5 @@ export default async function post(
     console.error(error);
     return null;
   }
-  //   permanentRedirect("/app");
+    // permanentRedirect("/app");
 }

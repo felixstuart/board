@@ -2,7 +2,11 @@ import { prisma as defaultPrisma, withOrganization } from "@/utils";
 import { getSession } from "@auth0/nextjs-auth0";
 import image from "next/image";
 import * as Switch from "@radix-ui/react-switch";
+import PublicPrivateSwtich from "@/components/PublicPrivateSwitch";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
+import Link from "next/link";
+
+// TODO: enforce authentication on this page
 export default async function Page({ params }: { params: { clubid: string } }) {
   const session = await getSession();
   const user = session?.user;
@@ -21,6 +25,18 @@ export default async function Page({ params }: { params: { clubid: string } }) {
       },
     },
   });
+
+  if (club?.joinCode != "") {
+    return (
+      <div>
+        <h1>This Club Already Exists.</h1>
+        <h2>
+          To invite people to join your club, or to change joinability settings,
+          visit the club home page.
+        </h2>
+      </div>
+    );
+  }
 
   // load dynamic styles
   const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
@@ -83,12 +99,20 @@ export default async function Page({ params }: { params: { clubid: string } }) {
         </div>
       </div>
       <div></div>
-      <Switch.Root
-        className={`w-10 h-6 bg-gray-600 rounded-full relative shadow focus:ring-2 focus:ring-black outline-none cursor-pointer data-[state=checked]:${dynamicStyles.background}`}
-        style={{ WebkitTapHighlightColor: "rgba(0, 0, 0, 0)" }}
-      >
-        <Switch.Thumb className="block w-5 h-5 bg-white rounded-full shadow transition-transform duration-300 transform translate-x-0.5 data-[state=checked]:translate-x-[19px]" />
-      </Switch.Root>
+      <PublicPrivateSwtich
+        dynamicStyles={dynamicStyles}
+        clubid={club!.id}
+        state={club?.joinable}
+      />
+      <div>
+        <Link
+          href={`/clubs/create/invite/${club.id}?modal=invite-modal`}
+          as={`/clubs/create/invite/${club.id}`}
+          scroll={false}
+        >
+          <button>Invite People</button>
+        </Link>
+      </div>
     </div>
   );
 }

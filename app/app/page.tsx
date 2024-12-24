@@ -2,6 +2,8 @@ import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
 import { getRecentPosts, getGreeting } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
+import Link from "next/link";
+import ModalTrigger from "@/components/ModalTrigger";
 
 export default withPageAuthRequired(
   async function HomePage() {
@@ -23,12 +25,14 @@ export default withPageAuthRequired(
           {posts.map((post, index) => {
             return (
               <div key={index}>
-                <ReducedPost
-                  profile={post.profile!}
-                  post={post}
-                  key={index}
-                  theme={dynamicStyles}
-                />
+                <ModalTrigger link={`/app/${post.profile?.handle}/${post.id}`}>
+                  <ReducedPost
+                    profile={post.profile!}
+                    post={post}
+                    key={index}
+                    theme={dynamicStyles}
+                  />
+                </ModalTrigger>
               </div>
             );
           })}
