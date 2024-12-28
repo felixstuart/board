@@ -69,10 +69,15 @@ export default function Create() {
   }, [content]);
 
   const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    postWithUserID(new FormData(e.currentTarget));
+    setContent("");
+  };
   if (!profile) return null;
 
   return (
-    <form action={postWithUserID}>
+    <form onSubmit={handleSubmit}>
       <div className="border-2 border-slate-100 dark:border-slate-600 rounded-md p-8">
         <ProfileMini user={profile} theme={dynamicStyles} />
         <p className="text-slate-400 text-sm">
@@ -114,7 +119,12 @@ export default function Create() {
         </div>
         <button
           type="submit"
-          className={`${dynamicStyles.background} rounded-full text-white px-3`}
+          disabled={content.length === 0}
+          className={
+            content.length !== 0
+              ? `${dynamicStyles.background} rounded-full text-white px-3`
+              : "bg-gray-300 rounded-full text-gray-500 px-3"
+          }
         >
           Post
         </button>
