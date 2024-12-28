@@ -68,6 +68,14 @@ export default function ComposeModal() {
 
   const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
 
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    postWithUserID(formData);
+    onDismiss();
+  };
+
   const router = useRouter();
   const dialogRef = useRef<ElementRef<"dialog">>(null);
 
@@ -96,7 +104,7 @@ export default function ComposeModal() {
           ×
         </button>
 
-        <form action={postWithUserID} className="w-full h-full">
+        <form onSubmit={handleSubmit} className="w-full h-full">
           <div>
             <ProfileMini user={profile} theme={dynamicStyles} />
 
@@ -138,8 +146,12 @@ export default function ComposeModal() {
             </div>
             <button
               type="submit"
-              className={`${dynamicStyles.background} rounded-full text-white px-3`}
-              onClick={onDismiss}
+              disabled={content.length === 0}
+              className={
+                content.length !== 0
+                  ? `${dynamicStyles.background} rounded-full text-white px-3`
+                  : "bg-gray-300 rounded-full text-gray-500 px-3"
+              }
             >
               Post
             </button>

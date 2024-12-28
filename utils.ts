@@ -108,7 +108,7 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
                   ...args,
                   data: {
                     ...args.data,
-                    organization: {
+                    Organization: {
                       connect: {
                         auth0Id: orgId,
                       },
@@ -132,6 +132,7 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
     },
   });
 };
+
 
 // Type for extended client
 export type ExtendedPrismaClient = ReturnType<typeof withOrganization>;
