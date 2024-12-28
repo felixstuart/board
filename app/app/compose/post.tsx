@@ -3,7 +3,6 @@
 import {
   prisma as defaultPrisma,
   withOrganization,
-  withVerboseLogging,
 } from "@/utils";
 import { Club, Profile } from "@prisma/client";
 import { connect } from "http2";
