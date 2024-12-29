@@ -2,11 +2,12 @@ import ReducedPost from "@/components/ReducedPost";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import { withOrganization, prisma as defaultPrisma } from "@/utils";
 import { getSession } from "@auth0/nextjs-auth0";
+import { type } from "os";
 
 export default async function ReducedPostWrapper({
   params,
 }: {
-  params: { postId: string };
+  params: { postid: string };
 }) {
   const session = await getSession();
   const user = session!.user;
@@ -17,7 +18,7 @@ export default async function ReducedPostWrapper({
 
   const post = await prisma!.post.findFirst({
     where: {
-      id: params.postId,
+      id: params.postid,
     },
     include: {
       profile: true,
@@ -25,6 +26,15 @@ export default async function ReducedPostWrapper({
       likedBy: true,
     },
   });
+
+  if (String(post!.id) != params.postid) {
+    return (
+      <div>
+        Post ID mismatch error. Got {post!.id} but expected {params.postid}
+      </div>
+    );
+  }
+  
   return (
     <ReducedPost
       profile={post?.profile!}
