@@ -26,7 +26,6 @@ export default withPageAuthRequired(
             return (
               <div key={post.id}>
                 <ModalTrigger link={`/app/${post.profile?.handle}/${post.id}`}>
-                  <p>{`/app/${post.profile?.handle}/${post.id}`}</p>
                   <ReducedPost
                     profile={post.profile!}
                     // @ts-expect-error

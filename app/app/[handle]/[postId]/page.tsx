@@ -7,11 +7,12 @@ import ReducedPost from "@/components/ReducedPost";
 import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
-export default async function Page({
-  params,
-}: {
-  params: { handle: string; postId: string };
-}) {
+export default async function Page(
+  props: {
+    params: Promise<{ handle: string; postId: string }>;
+  }
+) {
+  const params = await props.params;
   const session = await getSession();
   const user = session!.user;
   const prisma = withOrganization(defaultPrisma, user.orgId);
