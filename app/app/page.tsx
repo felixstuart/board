@@ -22,15 +22,15 @@ export default withPageAuthRequired(
           </h1>
         </div>
         <div className="p-4 space-y-2">
-          {posts.map((post, index) => {
+          {posts.map((post) => {
             return (
-              <div key={index}>
+              <div key={post.id}>
                 <ModalTrigger link={`/app/${post.profile?.handle}/${post.id}`}>
+                  <p>{`/app/${post.profile?.handle}/${post.id}`}</p>
                   <ReducedPost
                     profile={post.profile!}
                     // @ts-expect-error
                     post={post}
-                    key={index}
                     theme={dynamicStyles}
                   />
                 </ModalTrigger>

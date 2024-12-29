@@ -35,7 +35,13 @@ export default function LikeButton({
   };
 
   //   backend management
-  const isFirstMount = useRef(true);
+  const prevLikedRef = useRef(liked);
+  useEffect(() => {
+    if (prevLikedRef.current !== liked) {
+      likeWithPostAndUser(liked);
+    }
+    prevLikedRef.current = liked;
+  }, [liked]);
   const profile = useContext(ProfileContext) as Profile;
   console.log(profile);
 
@@ -43,21 +49,11 @@ export default function LikeButton({
     throw new Error("postId is required");
   }
   const likeWithPostAndUser = like.bind(null, postId, profile.id);
-  useEffect(() => {
-    isFirstMount.current = false;
-  }, []);
-
-  useEffect(() => {
-    if (!isFirstMount.current) {
-      likeWithPostAndUser(liked);
-    }
-  }, [liked]);
 
   return (
     <div>
       <button
         onClick={(e) => {
-          e.stopPropagation();
           e.preventDefault();
           setLiked(!liked);
         }}

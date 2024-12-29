@@ -6,7 +6,7 @@ import { Profile } from "@prisma/client";
 import ReducedPostWrapper from "./ReducedPostWrapper";
 import ClientModal from "./ClientModal";
 
-export default function PostModal({ params }: { params: { postId: string } }) {
+export default function PostModal({ params }: { params: { postid: string } }) {
   return (
     <ClientModal>
       <ReducedPostWrapper params={params} />
