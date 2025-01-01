@@ -1,9 +1,13 @@
-import {withMiddlewareAuthRequired} from "@auth0/nextjs-auth0/edge";
-export default withMiddlewareAuthRequired();
+import { auth0 } from "./lib/auth0";
 
-import { NextResponse } from "next/server";
-import { send } from "process";
+export default function middleware(request: NextRequest) {
+  return auth0.middleware(request);
+}
+
+import { NextRequest, NextResponse } from "next/server";
 
 export const config = {
-  matcher: ["/app/:path*", "/api/profile/:userid*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+  ],
 };

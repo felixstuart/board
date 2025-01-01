@@ -97,9 +97,9 @@ model Hashtag {
 }
 
 model Organization {
-  id   String @id @unique @default(cuid())
-  name String @unique
-  assignedSubdomain String @unique @default(cuid()) 
+  id                String @id @unique @default(cuid())
+  name              String @unique
+  assignedSubdomain String @unique @default(cuid())
 
   auth0Id String @unique
 
@@ -107,7 +107,7 @@ model Organization {
   logoUrl         String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
   brandColor      String @default("indigo")
   brandBrightness String @default("500")
-  
+
   Club    Club[]
   Profile Profile[]
   Post    Post[]
