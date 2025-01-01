@@ -1,11 +1,12 @@
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 import { getSession } from "@auth0/nextjs-auth0";
 
-export default async function Page({
-  params,
-}: {
-  params: { clubname: string };
-}) {
+export default async function Page(
+  props: {
+    params: Promise<{ clubname: string }>;
+  }
+) {
+  const params = await props.params;
   console.log(params!.clubname);
   const session = await getSession();
   const auth0User = session?.user;

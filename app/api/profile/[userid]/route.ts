@@ -2,12 +2,9 @@
 import { withApiAuthRequired, getSession } from "@auth0/nextjs-auth0";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/utils";
-import { response } from "express";
 
-export const GET = async function GET(
-  request: NextRequest,
-  { params }: { params: { userid: string } }
-) {
+export const GET = async function GET(request: NextRequest, props: { params: Promise<{ userid: string }> }) {
+  const params = await props.params;
   var res = new NextResponse();
   const { userid } = params ?? {};
 

@@ -2,10 +2,8 @@ import { prisma as defaultPrisma, prisma, withOrganization } from "@/utils";
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, GetSession } from "@auth0/nextjs-auth0";
 
-export const GET = async function GET(
-  request: NextRequest,
-  { params }: { params: { slug: string } }
-) {
+export const GET = async function GET(request: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   var res = new NextResponse();
   const { slug } = params ?? {};
 

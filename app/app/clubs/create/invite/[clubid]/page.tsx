@@ -6,7 +6,8 @@ import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 import Link from "next/link";
 
 // TODO: enforce authentication on this page
-export default async function Page({ params }: { params: { clubid: string } }) {
+export default async function Page(props: { params: Promise<{ clubid: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   const user = session?.user;
 

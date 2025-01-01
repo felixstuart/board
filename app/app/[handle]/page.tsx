@@ -10,7 +10,8 @@ import RotatingCog from "@/components/RotatingCog";
 import Link from "next/link";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
-export default async function Page({ params }: { params: { handle: string } }) {
+export default async function Page(props: { params: Promise<{ handle: string }> }) {
+  const params = await props.params;
   //   check if its you
   const session = await getSession();
   const user = session!.user;

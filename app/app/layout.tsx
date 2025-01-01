@@ -1,15 +1,17 @@
 import { Tabs } from "@/components/tabs";
-import { getSession } from "@auth0/nextjs-auth0";
+import { auth0 } from "@/lib/auth0";
 import { getProfile, prisma } from "@/utils";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import ProfileMini from "@/components/profilemini";
-import { redirect } from "next/dist/server/api-utils";
+import { redirect } from "next/navigation";
 import DynamicStyleProvider, {
   DynamicStyleContext,
 } from "@/app/dynamicstylecontext";
 import ProfileProvider from "@/app/profilecontext";
 import Link from "next/link";
 import ComposeButton from "@/components/ComposeButton";
+import { useUser } from "@auth0/nextjs-auth0";
+import NotAuthenticated from "@/components/NotAuthenticated";
 
 export default async function Layout({
   children,
@@ -18,12 +20,23 @@ export default async function Layout({
   children: React.ReactNode;
   modal: React.ReactNode;
 }) {
-  const session = await getSession();
-  const user = session?.user;
-  const profile = await getProfile(user?.sub);
+  const session = await auth0.getSession();
+
+  if (!session) {
+    // get the subdomian and pass it to the login request (if applicable)
+    return (
+      <div className="w-full h-full dark:bg-slate-700">
+        <NotAuthenticated />
+      </div>
+    );
+  }
+
+  const user = session!.user;
+
+  const profile = await getProfile(user.sub);
 
   // dynamic styles
-  const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
+  const dynamicStyleTemplate = await getDynamicStyle(user.org_id || "");
   const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
 
   return (
@@ -39,7 +52,7 @@ export default async function Layout({
                 )}
               </div>
               <div className="float-right pr-4">
-              <ComposeButton dynamicStyles={dynamicStyles} />
+                <ComposeButton dynamicStyles={dynamicStyles} />
               </div>
             </div>
           </div>
