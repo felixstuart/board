@@ -99,7 +99,6 @@ model Hashtag {
 model Organization {
   id   String @id @unique @default(cuid())
   name String @unique
-  assignedSubdomain String @unique @default(cuid()) 
 
   auth0Id String @unique
 
