@@ -13,7 +13,6 @@ export default function RefreshablePostList({ initialPosts, dynamicStyles }) {
   // Function to refresh posts
   const handleRefresh = async () => {
     setLoading(true);
-
     try {
       const response = await fetch("/api/posts/recent"); // Fetch fresh posts from the API
       const newPosts = await response.json();
@@ -44,12 +43,16 @@ export default function RefreshablePostList({ initialPosts, dynamicStyles }) {
 
   return (
     <div className="space-y-4">
-      {/* Last Refreshed Component */}
-      <LastRefreshed refreshTrigger={refreshed} />
-
-      {/* Refresh Button */}
-      <Refresh setRefreshed={setRefreshed} />
-
+      <div className="flex justify-between">
+        <div className="float-left">
+          {/* Last Refreshed Component */}
+          <LastRefreshed refreshTrigger={refreshed} />
+        </div>
+        <div className="float-right">
+          {/* Refresh Button */}
+          <Refresh setRefreshed={setRefreshed} />
+        </div>
+      </div>
       {/* Post List */}
       {posts.map((post) => (
         <div key={post.id}>
