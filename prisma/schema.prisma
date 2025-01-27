@@ -33,7 +33,7 @@ model Post {
   postData     String
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
-  userId       String?
+  userId       String?      
   clubId       String?
   club         Club?        @relation(fields: [clubId], references: [id], onDelete: Cascade)
   profile      Profile?     @relation(fields: [userId], references: [id], onDelete: Cascade)

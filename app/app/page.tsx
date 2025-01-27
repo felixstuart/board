@@ -4,6 +4,7 @@ import ReducedPost from "@/components/ReducedPost";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import Link from "next/link";
 import ModalTrigger from "@/components/ModalTrigger";
+import RefreshablePostList from "@/components/RefreshablePostList";
 
 export default withPageAuthRequired(
   async function HomePage() {
@@ -14,6 +15,7 @@ export default withPageAuthRequired(
     const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
 
     const posts = await getRecentPosts(user.org_id);
+
     return (
       <main className="divide-y-2">
         <div className="p-4">
@@ -22,21 +24,10 @@ export default withPageAuthRequired(
           </h1>
         </div>
         <div className="p-4 space-y-2">
-          {posts.map((post) => {
-            return (
-              <div key={post.id}>
-                <ModalTrigger link={`/app/${post.profile?.handle}/${post.id}`}>
-                  <p>{`/app/${post.profile?.handle}/${post.id}`}</p>
-                  <ReducedPost
-                    profile={post.profile!}
-                    // @ts-expect-error
-                    post={post}
-                    theme={dynamicStyles}
-                  />
-                </ModalTrigger>
-              </div>
-            );
-          })}
+          <RefreshablePostList
+            initialPosts={posts}
+            dynamicStyles={dynamicStyles}
+          />
         </div>
       </main>
     );
