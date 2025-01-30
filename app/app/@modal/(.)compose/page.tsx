@@ -144,17 +144,35 @@ export default function ComposeModal() {
               </label>
               <input hidden value={content} name="post" />
             </div>
-            <button
-              type="submit"
-              disabled={content.length === 0}
-              className={
-                content.length !== 0
-                  ? `${dynamicStyles.background} rounded-full text-white px-3`
-                  : "bg-gray-300 rounded-full text-gray-500 px-3"
-              }
-            >
-              Post
-            </button>
+            <div className="flex space-x-4 items-center">
+              <button
+                type="submit"
+                disabled={content.length === 0}
+                className={
+                  content.length !== 0
+                    ? `${dynamicStyles.background} rounded-full text-white px-3`
+                    : "bg-gray-300 rounded-full text-gray-500 px-3"
+                }
+              >
+                Post
+              </button>
+              <button>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.75}
+                  stroke="currentColor"
+                  className={`size-6 ${dynamicStyles.text}`}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         </form>
       </dialog>

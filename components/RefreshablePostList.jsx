@@ -10,20 +10,6 @@ export default function RefreshablePostList({ initialPosts, dynamicStyles }) {
   const [refreshed, setRefreshed] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Function to refresh posts
-  const handleRefresh = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("/api/posts/recent"); // Fetch fresh posts from the API
-      const newPosts = await response.json();
-      setPosts(newPosts);
-    } catch (error) {
-      console.error("Failed to fetch posts:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
     setLoading(true);
 
