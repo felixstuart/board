@@ -1,5 +1,4 @@
 "use client";
-
 import React, {
   FormEvent,
   Suspense,
@@ -20,10 +19,13 @@ import { Profile } from "@prisma/client";
 import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import { ProfileContext } from "@/app/profilecontext";
 import post from "@/app/app/compose/post";
+import { randomUUID } from "crypto";
 
 export default function Create() {
   const { user } = useUser();
   const [content, setContent] = useState("");
+
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -135,24 +137,34 @@ export default function Create() {
   };
 
   const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {};
   if (!profile) return null;
 
   const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const id = await handleFileSubmit(e);
-    setContent((content) => content + `?img:${id}`);
-    postWithUserID(new FormData(e.currentTarget));
+
+    // Ensure at least a space or newline before ?img:
+    const separator =
+      content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
+    const updatedContent = `${content}${separator}?img:${id}`;
+
+    setContent(updatedContent);
+
+    const formData = new FormData(formRef.current!);
+    formData.set("post", updatedContent); // Ensure the correct content is sent
+    console.log(formData.get("post"));
+
+    postWithUserID(formData);
     setContent("");
   };
+
   return (
     <form
       onSubmit={(e) => {
-        handleFileSubmit(e);
-        console.log(content);
-        handleSubmit(e);
+        handleFormSubmit(e);
       }}
+      ref={formRef}
     >
       <div className="border-2 border-slate-100 dark:border-slate-600 rounded-md p-8">
         <ProfileMini user={profile} theme={dynamicStyles} />
@@ -238,4 +250,7 @@ export default function Create() {
       </div>
     </form>
   );
+}
+function uuidv4() {
+  throw new Error("Function not implemented.");
 }
