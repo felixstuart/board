@@ -25,6 +25,11 @@ export default function Create() {
   const { user } = useUser();
   const [content, setContent] = useState("");
 
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const [photoId, setPhotoId] = useState<string | null>(null);
+
   const dynamicStyles = useContext(DynamicStyleContext) as DynamicStyle;
   const profile = useContext(ProfileContext) as Profile & {
     clubs?: { name: string }[];
@@ -41,6 +46,8 @@ export default function Create() {
   const highlightText = (text: string) => {
     const mentions = /@\w+/g;
     const hashtags = /#\w+/g;
+    const images =
+      /\?img:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g;
     return text
       .replace(
         mentions,
@@ -51,6 +58,14 @@ export default function Create() {
         hashtags,
         (match) =>
           `<span class="${dynamicStyles.background} bg-opacity-50 ${dynamicStyles.text} rounded-md p-1">${match}</span>`
+      )
+      .replace(
+        images,
+        (match) =>
+          // image previews are beyond current scope, just need to add the text but hide it.
+          // this is a good implementation of the image preview
+          // `<img src="${process.env.NEXT_PUBLIC_BASE_URL}/api/media/fetch/${match.slice(5)}" class="rounded-md" />`
+          `<span class="hidden">${match}</span>`
       );
   };
 
@@ -68,16 +83,77 @@ export default function Create() {
     }
   }, [content]);
 
-  const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleFileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!file) {
+      alert("Please select a file to upload.");
+      return;
+    }
+
+    setUploading(true);
+
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_BASE_URL + "/api/media/upload",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ filename: file.name, contentType: file.type }),
+      }
+    );
+
+    if (response.ok) {
+      const { url, fields, id } = await response.json();
+
+      const formData = new FormData();
+      Object.entries(fields).forEach(([key, value]) => {
+        formData.append(key, value as string);
+      });
+      formData.append("file", file);
+
+      setPhotoId(id);
+
+      const uploadResponse = await fetch(url, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (uploadResponse.ok) {
+        alert("Upload successful!");
+        return id;
+      } else {
+        console.error("S3 Upload Error:", uploadResponse);
+        alert("Upload failed.");
+      }
+    } else {
+      alert("Failed to get pre-signed URL.");
+    }
+
+    setUploading(false);
+  };
+
+  const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {};
+  if (!profile) return null;
+
+  const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const id = await handleFileSubmit(e);
+    setContent((content) => content + `?img:${id}`);
     postWithUserID(new FormData(e.currentTarget));
     setContent("");
   };
-  if (!profile) return null;
-
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={(e) => {
+        handleFileSubmit(e);
+        console.log(content);
+        handleSubmit(e);
+      }}
+    >
       <div className="border-2 border-slate-100 dark:border-slate-600 rounded-md p-8">
         <ProfileMini user={profile} theme={dynamicStyles} />
         <div className="flex">
@@ -128,7 +204,20 @@ export default function Create() {
           >
             Post
           </button>
-          <button>
+          {/* upload button & graphics */}
+          <input
+            id="file"
+            type="file"
+            accept="image/png, image/jpeg"
+            hidden
+            onChange={(e) => {
+              const files = e.target.files;
+              if (files) {
+                setFile(files[0]);
+              }
+            }}
+          />
+          <label htmlFor="file" className="cursor-pointer">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -143,7 +232,8 @@ export default function Create() {
                 d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
               />
             </svg>
-          </button>
+          </label>
+          <div>{file ? <p>{file.name}</p> : null}</div>
         </div>
       </div>
     </form>

@@ -94,7 +94,7 @@ export default function ReducedPost({
               if (str.startsWith("?img:")) {
                 return (
                   <img
-                    src={str.split("?img:")[1]}
+                    src={`http://${env.NEXT_PUBLIC_BASE_URL}/${str.split("?img:")[1]}`}
                     className="rounded-lg max-w-1/2 max-h-1/2"
                     key={index}
                   />
