@@ -26,8 +26,12 @@ export default function ReducedPost({
     day: "numeric",
     year: "numeric",
   });
-  const [imageError, setImageError] = useState<{ [key: string]: boolean }>({});
 
+  const [imageError, setImageError] = useState(false);
+
+  const handleError = () => {
+    setImageError(true);
+  };
   const liked = (profile: Profile) => profile.id === post.userId;
   // split the post into an array of strings by spaces
   const postArr = post.postData.split(" ");
@@ -37,7 +41,7 @@ export default function ReducedPost({
         <ProfileMini user={profile} theme={theme} />
         {post.clubId && <p className="text-slate-400 text-sm">via {via}</p>}
         <div className="space-y-4 pt-4">
-          <p className="text-slate-700 text-justify dark:text-white">
+          <div className="text-slate-700 text-justify dark:text-white">
             {postArr.map((str: String, index: number) => {
               {
                 /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
@@ -97,47 +101,46 @@ export default function ReducedPost({
               // if the string starts with ?img, it's an image
               if (str.startsWith("?img:")) {
                 const imageUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/api/media/fetch/${str.split("?img:")[1]}`;
-                // if the image returns a 404, return a div saying the image is missing
-                // if the image is not a 404, return the image
-                return imageError[index] ? (
-                  <div key={index} className="p-2 bg-red-300/75 rounded-md">
-                    <span className="flex items-center space-x-2">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke-width="1.5"
-                        stroke="currentColor"
-                        className="size-4 text-red-600/75"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-                        />
-                      </svg>
-                      <h2 className="text-red-600/50 font-bold text-sm">
-                        This image couldn't be loaded.
-                      </h2>
-                    </span>
+
+                return (
+                  <div key={index}>
+                    {imageError ? (
+                      <div className="p-2 bg-red-300/75 rounded-md">
+                        <span className="flex items-center space-x-2">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={1.5}
+                            stroke="currentColor"
+                            className="size-4 text-red-600/50"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+                            />
+                          </svg>
+
+                          <h2 className="text-red-600/50 font-bold text-sm">
+                            This image couldn&apos;t be loaded.
+                          </h2>
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={imageUrl}
+                        className="rounded-lg max-w-1/2 max-h-1/2"
+                        onError={handleError}
+                      />
+                    )}
                   </div>
-                ) : (
-                  <Image
-                    alt="Image"
-                    src={imageUrl}
-                    onError={() =>
-                      setImageError({ ...imageError, [index]: true })
-                    }
-                    width={300}
-                    height={300}
-                    key={index}
-                  />
                 );
               }
               // leave anything else
               return <span key={index}> {str} </span>;
             })}
-          </p>
+          </div>
 
           <div className="flex flex-nowrap">
             <div className="flex space-x-4 ">

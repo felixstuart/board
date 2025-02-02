@@ -144,8 +144,10 @@ export default function Create() {
     setContent(updatedContent);
 
     const formData = new FormData(formRef.current!);
-    formData.set("post", updatedContent); // Ensure the correct content is sent
-    console.log(formData.get("post"));
+    if (id) {
+      formData.set("post", updatedContent); // Ensure the correct content is sent
+      console.log(formData.get("post"));
+    }
 
     postWithUserID(formData);
     setContent("");

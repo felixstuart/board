@@ -27,10 +27,13 @@ export default function ComposeModal() {
   const profile = useContext(ProfileContext) as Profile & {
     clubs?: { name: string }[];
   };
-  // use the profile context
+
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const formRef = useRef<HTMLFormElement>(null);
 
   const inputRef = useRef<HTMLDivElement>(null);
-
   const handleInput = (e: FormEvent<HTMLDivElement>) => {
     const text = e.currentTarget.innerText;
     setContent(text);
@@ -68,10 +71,64 @@ export default function ComposeModal() {
 
   const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleFileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+
+    if (!file) {
+      return;
+    }
+
+    setUploading(true);
+
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_BASE_URL + "/api/media/upload",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ filename: file.name, contentType: file.type }),
+      }
+    );
+
+    if (response.ok) {
+      const { url, fields, id } = await response.json();
+
+      const formData = new FormData();
+      Object.entries(fields).forEach(([key, value]) => {
+        formData.append(key, value as string);
+      });
+      formData.append("file", file);
+
+      const uploadResponse = await fetch(url, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (uploadResponse.ok) {
+        return id;
+      }
+    }
+    setUploading(false);
+  };
+
+  const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const id = await handleFileSubmit(e);
+
+    // Ensure at least a space or newline before ?img:
+    const separator =
+      content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
+    const updatedContent = `${content}${separator}?img:${id}`;
+
+    setContent(updatedContent);
+    const formData = new FormData(formRef.current!);
+    if (id) {
+      formData.set("post", updatedContent); // Ensure the correct content is sent
+      console.log(formData.get("post"));
+    }
+
     postWithUserID(formData);
     onDismiss();
   };
@@ -104,7 +161,11 @@ export default function ComposeModal() {
           ×
         </button>
 
-        <form onSubmit={handleSubmit} className="w-full h-full">
+        <form
+          onSubmit={handleFormSubmit}
+          className="w-full h-full"
+          ref={formRef}
+        >
           <div>
             <ProfileMini user={profile} theme={dynamicStyles} />
 
@@ -156,7 +217,20 @@ export default function ComposeModal() {
               >
                 Post
               </button>
-              <button>
+              {/* upload button & graphics */}
+              <input
+                id="file"
+                type="file"
+                accept="image/png, image/jpeg"
+                hidden
+                onChange={(e) => {
+                  const files = e.target.files;
+                  if (files) {
+                    setFile(files[0]);
+                  }
+                }}
+              />
+              <label htmlFor="file" className="cursor-pointer">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
@@ -171,7 +245,8 @@ export default function ComposeModal() {
                     d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
                   />
                 </svg>
-              </button>
+              </label>
+              <div>{file ? <p>{file.name}</p> : null}</div>
             </div>
           </div>
         </form>
