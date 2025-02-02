@@ -89,7 +89,6 @@ export default function Create() {
     e.preventDefault();
 
     if (!file) {
-      alert("Please select a file to upload.");
       return;
     }
 
@@ -123,16 +122,9 @@ export default function Create() {
       });
 
       if (uploadResponse.ok) {
-        alert("Upload successful!");
         return id;
-      } else {
-        console.error("S3 Upload Error:", uploadResponse);
-        alert("Upload failed.");
       }
-    } else {
-      alert("Failed to get pre-signed URL.");
     }
-
     setUploading(false);
   };
 
@@ -250,7 +242,4 @@ export default function Create() {
       </div>
     </form>
   );
-}
-function uuidv4() {
-  throw new Error("Function not implemented.");
 }
