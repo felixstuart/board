@@ -33,9 +33,7 @@ export default function Create() {
   const [photoId, setPhotoId] = useState<string | null>(null);
 
   const dynamicStyles = useContext(DynamicStyleContext) as DynamicStyle;
-  const profile = useContext(ProfileContext) as Profile & {
-    clubs?: { name: string }[];
-  };
+  const profile = useContext(ProfileContext) as Profile;
   // use the profile context
 
   const inputRef = useRef<HTMLDivElement>(null);
@@ -162,20 +160,6 @@ export default function Create() {
     >
       <div className="border-2 border-slate-100 dark:border-slate-600 rounded-md p-8">
         <ProfileMini user={profile} theme={dynamicStyles} />
-        <div className="flex">
-          <p className="text-slate-400 text-sm p-2">via</p>
-          <select
-            className="border border-gray-300 rounded-md text-slate-400 px-2 bg-white hover:border-gray-400 focus:outline-none appearance-none"
-            name="clubName"
-          >
-            {profile!.clubs?.map((club) => (
-              <option key={club.name} value={club.name}>
-                {club.name}
-              </option>
-            ))}
-            <option>None</option>
-          </select>
-        </div>
         <div className="p-4">
           <label className="flex w-full flex-col">
             <div
