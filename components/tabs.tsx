@@ -22,12 +22,10 @@ export const Tabs = ({
         return 1;
       case "/search":
         return 2;
-      case "/clubs":
-        return 3;
       case "/moderate":
-        return 4;
+        return 3;
       case "/management":
-        return 5;
+        return 4;
       default:
         return null;
     }
@@ -55,14 +53,11 @@ export const Tabs = ({
       case "/search":
         setActive(2);
         break;
-      case "/clubs":
+      case "/moderate":
         setActive(3);
         break;
-      case "/moderate":
-        setActive(4);
-        break;
       case "/management":
-        setActive(5);
+        setActive(4);
         break;
       default:
         setActive(null);
@@ -92,33 +87,24 @@ export const Tabs = ({
       >
         <li>Search</li>
       </Link>
-      <Link
-        className={`${tab != 3 ? tabStyles.inactive : tabStyles.active}`}
-        onClick={(e) => handleClick(3)}
-        href="/app/clubs"
-      >
-        <li>Clubs</li>
-      </Link>
       {/* optional tabs */}
       {role === "teacher" || role === "admin" ? (
         <>
           <Link
-            className={`${tab != 4 ? tabStyles.inactive : tabStyles.active}`}
-            onClick={(e) => handleClick(4)}
+            className={`${tab != 3 ? tabStyles.inactive : tabStyles.active}`}
+            onClick={(e) => handleClick(3)}
             href="/app/"
           >
-            {/* <Search className="h-8 w-8" /> */}
             <li>Moderate</li>
           </Link>
         </>
       ) : null}
       {role === "admin" ? (
         <Link
-          className={`${tab != 5 ? tabStyles.inactive : tabStyles.active}`}
-          onClick={(e) => handleClick(5)}
+          className={`${tab != 4 ? tabStyles.inactive : tabStyles.active}`}
+          onClick={(e) => handleClick(4)}
           href="/app/"
         >
-          {/* <Search className="h-8 w-8" /> */}
           <li>Management</li>
         </Link>
       ) : null}
