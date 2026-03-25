@@ -3,7 +3,7 @@ import { getSession } from "@auth0/nextjs-auth0";
 import { getProfile, prisma } from "@/utils";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import ProfileMini from "@/components/profilemini";
-import { redirect } from "next/dist/server/api-utils";
+import { redirect } from "next/navigation";
 import DynamicStyleProvider, {
   DynamicStyleContext,
 } from "@/app/dynamicstylecontext";
@@ -20,7 +20,35 @@ export default async function Layout({
 }) {
   const session = await getSession();
   const user = session?.user;
-  const profile = await getProfile(user?.sub);
+
+  // Email-domain auto-join: if user has no org_id, find their org by email domain
+  // and redirect them to a org-scoped login so Auth0 attaches the org claim.
+  if (user && !user.org_id && user.email) {
+    const emailDomain = user.email.split("@")[1];
+    const matchingOrg = await prisma.organization.findFirst({
+      where: { emailDomain },
+    });
+    if (matchingOrg) {
+      redirect(
+        `/api/auth/login?organization=${matchingOrg.auth0Id}&returnTo=/app`
+      );
+    } else {
+      redirect("/no-org");
+    }
+  }
+
+  // Auto-create profile on first login if user is in an org but has no profile yet
+  let profile = await getProfile(user?.sub);
+  if (!profile && user?.org_id && user?.sub) {
+    profile = await prisma.profile.create({
+      data: {
+        cognitoId: user.sub,
+        username: user.nickname ?? user.name ?? "New User",
+        handle: user.sub.replace(/[^a-z0-9]/gi, "").slice(0, 20),
+        orgId: user.org_id,
+      },
+    });
+  }
 
   // dynamic styles
   const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
