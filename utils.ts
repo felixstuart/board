@@ -9,7 +9,6 @@ import { cache } from "react";
 export const getProfile = cache(async (id: string) => {
   const profile = await prisma.profile.findUnique({
     where: { cognitoId: id },
-    include: { clubs: true },
   });
   return profile;
 });
@@ -22,7 +21,6 @@ export const getRecentPosts = cache(async (org_id: string) => {
     },
     include: {
       profile: true,
-      club: true,
       likedBy: true,
     },
   });
@@ -51,7 +49,7 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
-          const modelsWithOrgId = ["Profile", "Post", "Reply", "Club"];
+          const modelsWithOrgId = ["Profile", "Post", "Reply"];
 
           if (model === "Post" && operation === "findMany") {
             return (prisma[model as keyof PrismaClient] as any).findMany({
