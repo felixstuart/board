@@ -10,6 +10,7 @@ import DynamicStyleProvider, {
 import ProfileProvider from "@/app/profilecontext";
 import Link from "next/link";
 import ComposeButton from "@/components/ComposeButton";
+import RSSCalendar from "@/components/RSSCalendar";
 
 export default async function Layout({
   children,
@@ -59,7 +60,7 @@ export default async function Layout({
       <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-800">
         <div className="h-screen">
           <div className="fixed w-1/4 p-4">
-            <Tabs role="admin" dynamicStyles={dynamicStyles} />
+            <Tabs role={profile?.role ?? "student"} dynamicStyles={dynamicStyles} />
             <div className="fixed bottom-0 py-4 flex items-center align-center space-x-4 justify-between w-1/4 p-4">
               <div className="float-left">
                 {profile && (
@@ -81,7 +82,9 @@ export default async function Layout({
           </DynamicStyleProvider>
         </div>
         <div className="p-4">
-          <div className="fixed w-1/4"></div>
+          <div className="fixed w-1/4 space-y-4 pr-4">
+            <RSSCalendar orgId={user?.org_id} />
+          </div>
         </div>
       </div>
     </div>

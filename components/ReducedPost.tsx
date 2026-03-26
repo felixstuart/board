@@ -11,10 +11,14 @@ export default function ReducedPost({
   profile,
   post,
   theme,
+  currentUserId,
+  isFollowing,
 }: {
   profile: Profile;
   post: Post & { likedBy: Profile[] };
   theme?: DynamicStyle;
+  currentUserId?: string;
+  isFollowing?: boolean;
 }): React.ReactElement {
   const date = new Date(post?.createdAt);
   const dateStr = date.toLocaleDateString("en-US", {
@@ -34,7 +38,7 @@ export default function ReducedPost({
   return (
     <div className="border-2 rounded-md dark:border-slate-800">
       <div className="p-8">
-        <ProfileMini user={profile} theme={theme} />
+        <ProfileMini user={profile} theme={theme} currentUserId={currentUserId} isFollowing={isFollowing} />
         <div className="space-y-4 pt-4">
           <div className="text-slate-700 text-justify dark:text-white">
             {postArr.map((str: String, index: number) => {

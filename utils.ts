@@ -27,6 +27,22 @@ export const getRecentPosts = cache(async (org_id: string) => {
   return recentPosts;
 });
 
+// Returns posts from profiles the user follows, or null if they follow nobody.
+export const getFollowedPosts = cache(async (profileId: string, org_id: string) => {
+  const follows = await prisma.follower.findMany({
+    where: { follower_id: profileId },
+    select: { leader_id: true },
+  });
+  if (!follows.length) return null;
+  const leaderIds = follows.map((f) => f.leader_id);
+  const restrictedPrisma = withOrganization(prisma, org_id);
+  return restrictedPrisma.post.findMany({
+    where: { userId: { in: leaderIds } },
+    orderBy: { createdAt: "desc" },
+    include: { profile: true, likedBy: true },
+  });
+});
+
 export function getGreeting(): String {
   var d = new Date();
   var hours = d.getHours();

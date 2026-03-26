@@ -7,10 +7,10 @@ import {
 
 export default async function post(
   cognitoId: string,
-  org_id: string,
+  orgId: string,
   formData: FormData
 ) {
-  const prisma = withOrganization(defaultPrisma, org_id);
+  const prisma = withOrganization(defaultPrisma, orgId);
 
   const postData = formData.get("post") as string;
   const profile = await prisma.profile.findUnique({

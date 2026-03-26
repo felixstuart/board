@@ -4,7 +4,6 @@ import {
 } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import { getSession } from "@auth0/nextjs-auth0";
-import RotatingCog from "@/components/RotatingCog";
 import Link from "next/link";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 import EditableProfile from "@/components/EditableProfile";
@@ -43,11 +42,19 @@ export default async function Page({ params }: { params: { handle: string } }) {
             isMe={isMe}
             theme={dynamicStyles}
           />
-          <div className="flex justify-end px-8 pb-4 text-slate-600 dark:text-slate-50">
-            <Link href="/api/auth/logout">
-              <RotatingCog />
-            </Link>
-          </div>
+          {isMe && (
+            <div className="flex justify-end px-8 pb-4">
+              <Link
+                href="/api/auth/logout"
+                className="flex items-center gap-2 text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                </svg>
+                Log out
+              </Link>
+            </div>
+          )}
         </div>
         <div>
           {profile.tweets.map((post, index) => {
