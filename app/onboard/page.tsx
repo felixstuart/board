@@ -167,7 +167,7 @@ export default function OnboardPage() {
                 value={displayName}
                 onChange={(e) => {
                   setDisplayName(e.target.value);
-                  setOrgName(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""));
+                  setOrgName(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, ""));
                 }}
               />
             </Field>

@@ -122,7 +122,7 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
                   ...args,
                   data: {
                     ...args.data,
-                    Organization: {
+                    organization: {
                       connect: {
                         auth0Id: orgId,
                       },

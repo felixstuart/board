@@ -40,12 +40,14 @@ export default async function Layout({
 
   // Auto-create profile on first login if user is in an org but has no profile yet
   let profile = await getProfile(user?.sub);
+  console.log("Creating profile for user", user?.sub, "org", user?.org_id);
+
   if (!profile && user?.org_id && user?.sub) {
     profile = await prisma.profile.create({
       data: {
         cognitoId: user.sub,
         username: user.nickname ?? user.name ?? "New User",
-        handle: user.sub.replace(/[^a-z0-9]/gi, "").slice(0, 20),
+        handle: user.email.replace(/[^a-z0-9]/gi, "").slice(0, 20),
         orgId: user.org_id,
       },
     });
@@ -54,6 +56,7 @@ export default async function Layout({
   // dynamic styles
   const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
   const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
+  console.log("Dynamic styles for org", user?.org_id, dynamicStyles);
 
   return (
     <div>

@@ -18,7 +18,8 @@ model Profile {
   role               String       @default("student")
   profileImageUrl    String       @default("https://api.dicebear.com/5.x/micah/svg?backgroundColor=b6e3f4&?seed=fdasx")
   backgroundImageUrl String       @default("https://picsum.photos/400/250")
-  followers          Follower[]
+  followers          Follower[]   @relation("Followers")
+  leaders            Follower[]   @relation("Leaders")
   tweets             Post[]
   replies            Reply[]
   likedTweets        Post[]       @relation("ProfileLikes")
@@ -36,22 +37,22 @@ model Post {
   replies      Reply[]
   hashtags     Hashtag[]    @relation("PostHashtags")
   likedBy      Profile[]    @relation("ProfileLikes")
-  Organization Organization @relation(fields: [orgId], references: [auth0Id])
+  organization Organization @relation(fields: [orgId], references: [auth0Id])
   orgId        String
 
   @@map("Post")
 }
 
 model Follower {
+  store_id    String  @id @default(cuid())
   follower_id String
   leader_id   String
-  store_id    String  @unique @default(cuid())
   follower    Profile @relation("Followers", fields: [follower_id], references: [id], onDelete: Cascade)
   leader      Profile @relation("Leaders", fields: [leader_id], references: [id], onDelete: Cascade)
 }
 
 model Reply {
-  store_id     String       @unique @default(cuid())
+  store_id     String       @id @default(cuid())
   post_id      String
   user_id      String
   data         String
@@ -63,7 +64,6 @@ model Reply {
   organization Organization @relation(fields: [orgId], references: [auth0Id])
 }
 
-
 model Hashtag {
   id     String @id @unique @default(cuid())
   tag    String @unique
@@ -71,17 +71,15 @@ model Hashtag {
 }
 
 model Organization {
-  id   String @id @unique @default(cuid())
-  name String @unique
-
+  id      String @id @unique @default(cuid())
+  name    String @unique
   auth0Id String @unique
 
-  // branding info
-  logoUrl          String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
-  brandColor       String @default("indigo")
-  brandBrightness  String @default("500")
-  emailDomain      String @default("")
-  calendarFeedUrl  String @default("")
+  logoUrl         String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
+  brandColor      String @default("indigo")
+  brandBrightness String @default("500")
+  emailDomain     String @default("")
+  calendarFeedUrl String @default("")
 
   Profile Profile[]
   Post    Post[]
@@ -92,9 +90,9 @@ model Organization {
 }
 
 model Media {
-  id             String       @id @default(uuid())
-  ordId String
-  organization   Organization @relation(fields: [ordId], references: [id])
+  id           String       @id @default(uuid())
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id])
 
   @@map("Media")
 }

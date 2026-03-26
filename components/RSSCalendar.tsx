@@ -91,15 +91,31 @@ function parseICalDate(s: string): Date | null {
   return null;
 }
 
+const cardClass =
+  "rounded-xl border border-slate-200 dark:border-slate-600 p-4 space-y-3";
+const headerClass =
+  "text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide";
+
 export default async function RSSCalendar({ orgId }: { orgId?: string }) {
   if (!orgId) return null;
 
   const org = await prisma.organization.findFirst({
     where: { auth0Id: orgId },
-    select: { calendarFeedUrl: true },
+    select: { calendarFeedUrl: true, brandColor: true, brandBrightness: true },
   });
 
-  if (!org?.calendarFeedUrl) return null;
+  const accentText = `text-${org?.brandColor ?? "indigo"}-${org?.brandBrightness ?? "500"}`;
+
+  if (!org?.calendarFeedUrl) {
+    return (
+      <div className={cardClass}>
+        <h2 className={headerClass}>Upcoming Events</h2>
+        <p className="text-sm text-slate-400 dark:text-slate-500">
+          No calendar configured.
+        </p>
+      </div>
+    );
+  }
 
   const now = new Date();
   const allEvents = await fetchEvents(org.calendarFeedUrl);
@@ -112,13 +128,20 @@ export default async function RSSCalendar({ orgId }: { orgId?: string }) {
     })
     .slice(0, 5);
 
-  if (upcoming.length === 0) return null;
+  if (upcoming.length === 0) {
+    return (
+      <div className={cardClass}>
+        <h2 className={headerClass}>Upcoming Events</h2>
+        <p className="text-sm text-slate-400 dark:text-slate-500">
+          No upcoming events.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-600 p-4 space-y-3">
-      <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
-        Upcoming Events
-      </h2>
+    <div className={cardClass}>
+      <h2 className={headerClass}>Upcoming Events</h2>
       <ul className="space-y-2">
         {upcoming.map((event, i) => (
           <li key={i} className="flex items-start gap-3">
@@ -127,7 +150,7 @@ export default async function RSSCalendar({ orgId }: { orgId?: string }) {
                 <div className="text-xs text-slate-400 dark:text-slate-500 uppercase">
                   {event.date.toLocaleDateString("en-US", { month: "short" })}
                 </div>
-                <div className="text-lg font-bold text-slate-700 dark:text-slate-200 leading-tight">
+                <div className={`text-lg font-bold leading-tight ${accentText}`}>
                   {event.date.getDate()}
                 </div>
               </div>

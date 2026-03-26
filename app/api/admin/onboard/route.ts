@@ -46,6 +46,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
+  // Sanitize orgName to meet Auth0 requirements:
+  // lowercase, alphanumeric+hyphens, no leading/trailing hyphens, min 3 chars
+  const sanitizedOrgName = orgName
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-{2,}/g, "-");
+
+  if (sanitizedOrgName.length < 3) {
+    return NextResponse.json(
+      { error: "Organization slug must be at least 3 characters (a–z, 0–9, hyphens)" },
+      { status: 400 }
+    );
+  }
+
   // Check for duplicate email domain
   const existing = await prisma.organization.findFirst({
     where: { emailDomain },
@@ -67,8 +82,9 @@ export async function POST(request: NextRequest) {
 
   if (hasMgmtCreds) {
     try {
-      const auth0Org = await createAuth0Organization(orgName, displayName);
+      const auth0Org = await createAuth0Organization(sanitizedOrgName, displayName);
       auth0OrgId = auth0Org.id;
+      console.log(auth0OrgId, "Auth0 org created with slug", sanitizedOrgName);
 
       if (loginSchemes?.length) {
         try {

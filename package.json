@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "^3.5.0",
-    "@aws-sdk/client-s3": "^3.735.0",
+    "@aws-sdk/client-s3": "^3.1017.0",
     "@aws-sdk/s3-presigned-post": "^3.735.0",
     "@aws-sdk/signature-v4-crt": "^3.734.0",
     "@prisma/client": "^5.17.0",
