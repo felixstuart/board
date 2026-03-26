@@ -18,11 +18,10 @@ model Profile {
   role               String       @default("student")
   profileImageUrl    String       @default("https://api.dicebear.com/5.x/micah/svg?backgroundColor=b6e3f4&?seed=fdasx")
   backgroundImageUrl String       @default("https://picsum.photos/400/250")
-  headedClubs        ClubHead[]
-  followers          Follower[]
+  followers          Follower[]   @relation("Leaders")
+  following          Follower[]   @relation("Followers")
   tweets             Post[]
   replies            Reply[]
-  clubs              Club[]       @relation("ClubToProfile")
   likedTweets        Post[]       @relation("ProfileLikes")
   orgId              String
   organization       Organization @relation(fields: [orgId], references: [auth0Id])
@@ -34,8 +33,6 @@ model Post {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   userId       String?
-  clubId       String?
-  club         Club?        @relation(fields: [clubId], references: [id], onDelete: Cascade)
   profile      Profile?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   replies      Reply[]
   hashtags     Hashtag[]    @relation("PostHashtags")
@@ -50,7 +47,8 @@ model Follower {
   follower_id String
   leader_id   String
   store_id    String  @unique @default(cuid())
-  leader      Profile @relation(fields: [leader_id], references: [id], onDelete: Cascade)
+  follower    Profile @relation("Followers", fields: [follower_id], references: [id], onDelete: Cascade)
+  leader      Profile @relation("Leaders", fields: [leader_id], references: [id], onDelete: Cascade)
 }
 
 model Reply {
@@ -66,29 +64,6 @@ model Reply {
   organization Organization @relation(fields: [orgId], references: [auth0Id])
 }
 
-model Club {
-  id           String       @id @unique @default(cuid())
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-  name         String       @unique
-  linkname     String       @unique
-  joinable     Boolean      @default(true)
-  joinCode     String       @default("") @db.VarChar(6)
-  heads        ClubHead[]
-  posts        Post[]
-  members      Profile[]    @relation("ClubToProfile")
-  orgId        String
-  organization Organization @relation(fields: [orgId], references: [auth0Id])
-}
-
-model ClubHead {
-  userId String
-  clubId String
-  club   Club    @relation(fields: [clubId], references: [id])
-  user   Profile @relation(fields: [userId], references: [id])
-
-  @@id([userId, clubId])
-}
 
 model Hashtag {
   id     String @id @unique @default(cuid())
@@ -103,11 +78,12 @@ model Organization {
   auth0Id String @unique
 
   // branding info
-  logoUrl         String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
-  brandColor      String @default("indigo")
-  brandBrightness String @default("500")
+  logoUrl          String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
+  brandColor       String @default("indigo")
+  brandBrightness  String @default("500")
+  emailDomain      String @default("")
+  calendarFeedUrl  String @default("")
 
-  Club    Club[]
   Profile Profile[]
   Post    Post[]
   Reply   Reply[]

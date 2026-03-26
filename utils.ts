@@ -9,7 +9,6 @@ import { cache } from "react";
 export const getProfile = cache(async (id: string) => {
   const profile = await prisma.profile.findUnique({
     where: { cognitoId: id },
-    include: { clubs: true },
   });
   return profile;
 });
@@ -22,11 +21,26 @@ export const getRecentPosts = cache(async (org_id: string) => {
     },
     include: {
       profile: true,
-      club: true,
       likedBy: true,
     },
   });
   return recentPosts;
+});
+
+// Returns posts from profiles the user follows, or null if they follow nobody.
+export const getFollowedPosts = cache(async (profileId: string, org_id: string) => {
+  const follows = await prisma.follower.findMany({
+    where: { follower_id: profileId },
+    select: { leader_id: true },
+  });
+  if (!follows.length) return null;
+  const leaderIds = follows.map((f) => f.leader_id);
+  const restrictedPrisma = withOrganization(prisma, org_id);
+  return restrictedPrisma.post.findMany({
+    where: { userId: { in: leaderIds } },
+    orderBy: { createdAt: "desc" },
+    include: { profile: true, likedBy: true },
+  });
 });
 
 export function getGreeting(): String {
@@ -51,7 +65,7 @@ export const withOrganization = (prisma: PrismaClient, orgId: string) => {
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
-          const modelsWithOrgId = ["Profile", "Post", "Reply", "Club"];
+          const modelsWithOrgId = ["Profile", "Post", "Reply"];
 
           if (model === "Post" && operation === "findMany") {
             return (prisma[model as keyof PrismaClient] as any).findMany({

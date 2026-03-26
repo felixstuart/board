@@ -1,17 +1,13 @@
 "use client";
 import React, {
   FormEvent,
-  Suspense,
   useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import {
   DynamicStyle,
-  generateDynamicStyles,
-  getDynamicStyle,
 } from "@/dynamicstyleservice";
 import RichTyping from "@/components/RichTyping";
 import ProfileMini from "@/components/profilemini";
@@ -19,16 +15,16 @@ import { Profile } from "@prisma/client";
 import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import { ProfileContext } from "@/app/profilecontext";
 import post from "@/app/app/compose/post";
-import { randomUUID } from "crypto";
+
 
 export default function Create() {
-  const { user } = useUser();
   const [content, setContent] = useState("");
 
   const formRef = useRef<HTMLFormElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [posting, setPosting] = useState(false);
 
   const [photoId, setPhotoId] = useState<string | null>(null);
 
@@ -126,29 +122,37 @@ export default function Create() {
     setUploading(false);
   };
 
-  const postWithUserID = post.bind(null, user?.sub!, user?.org_id!);
+  const postWithUserID = post.bind(null, profile?.cognitoId!, profile?.orgId!);
   if (!profile) return null;
 
   const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const id = await handleFileSubmit(e);
+    let finalContent = content;
 
-    // Ensure at least a space or newline before ?img:
-    const separator =
-      content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
-    const updatedContent = `${content}${separator}?img:${id}`;
-
-    setContent(updatedContent);
-
-    const formData = new FormData(formRef.current!);
-    if (id) {
-      formData.set("post", updatedContent); // Ensure the correct content is sent
-      console.log(formData.get("post"));
+    if (file) {
+      const id = await handleFileSubmit(e);
+      if (id) {
+        const separator =
+          content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
+        finalContent = `${content}${separator}?img:${id}`;
+      }
     }
 
-    postWithUserID(formData);
-    setContent("");
+    if (!finalContent.trim()) return;
+
+    const formData = new FormData();
+    formData.set("post", finalContent);
+
+    try {
+      setPosting(true);
+      await postWithUserID(formData);
+      setContent("");
+      setFile(null);
+      if (inputRef.current) inputRef.current.innerHTML = "";
+    } finally {
+      setPosting(false);
+    }
   };
 
   return (
@@ -183,17 +187,17 @@ export default function Create() {
           <input hidden value={content} name="post" />
         </div>
         <div className="flex space-x-4 items-center">
-          <button
-            type="submit"
-            disabled={content.length === 0}
-            className={
-              content.length !== 0
-                ? `${dynamicStyles.background} rounded-full text-white px-3`
-                : "bg-gray-300 rounded-full text-gray-500 px-3"
-            }
-          >
-            Post
-          </button>
+            <button
+              type="submit"
+              disabled={content.length === 0 || posting}
+              className={
+                content.length !== 0 && !posting
+                  ? `${dynamicStyles.background} rounded-full text-white px-3`
+                  : "bg-gray-300 rounded-full text-gray-500 px-3"
+              }
+            >
+              {posting ? "Posting..." : "Post"}
+            </button>
           {/* upload button & graphics */}
           <input
             id="file"

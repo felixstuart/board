@@ -1,19 +1,18 @@
 import { prisma as defaultPrisma, prisma } from "@/utils";
-import { withApiAuthRequired, getSession } from "@auth0/nextjs-auth0";
-import { NextResponse } from "next/server";
+import { getSession } from "@auth0/nextjs-auth0";
+import { NextRequest, NextResponse } from "next/server";
 import { S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 
-export const POST = withApiAuthRequired(async function POST(request) {
+export async function POST(request: NextRequest) {
   try {
     const { filename, contentType } = await request.json();
     console.log("Received:", { filename, contentType });
 
-    // Get user session
     const session = await getSession(request, new NextResponse());
-    const { user } = session || {};
+    const user = session?.user;
 
-    if (!user || !user.org_id) {
+    if (!user?.org_id) {
       console.error("User or org_id is missing:", user);
       return NextResponse.json(
         { error: "User or org_id is undefined" },
@@ -65,4 +64,4 @@ export const POST = withApiAuthRequired(async function POST(request) {
       { status: 500 }
     );
   }
-});
+}

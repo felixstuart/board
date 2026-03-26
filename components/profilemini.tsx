@@ -2,51 +2,34 @@ import React from "react";
 import Link from "next/link";
 import { Profile } from "@prisma/client";
 import { DynamicStyle } from "@/dynamicstyleservice";
-// import { CheckBadgeIcon as Verified } from "@heroicons/react/24/outline"
+import FollowButton from "@/components/FollowButton";
+
 export default function ProfileMini({
   user,
   theme,
+  currentUserId,
+  isFollowing,
 }: {
   user: Profile;
   theme?: DynamicStyle;
+  // When provided, shows a follow button (omit to hide it)
+  currentUserId?: string;
+  isFollowing?: boolean;
 }) {
   return (
-    <div>
-      <div className="flex flex-nowrap items-center align-center">
-        <img
-          src={user?.profileImageUrl}
-          className="rounded-full h-12 w-12"
-        ></img>
-        <div className="pl-4 float-right dark:text-slate-50">
+    <div className="flex items-center justify-between">
+      <div className="flex flex-nowrap items-center">
+        <img src={user?.profileImageUrl} className="rounded-full h-12 w-12 object-cover flex-shrink-0" />
+        <div className="pl-4 dark:text-slate-50">
           <Link href={`/app/${user.handle}`}>
-            <div>{user.username}</div>
-            <div className={`text-sm ${theme?.text}`}>@{user.handle}</div>
+            <div className="font-medium">{user.username}</div>
+            <div className={`text-sm ${theme?.text ?? "text-indigo-500"}`}>@{user.handle}</div>
           </Link>
         </div>
       </div>
+      {currentUserId && currentUserId !== user.id && (
+        <FollowButton leaderId={user.id} isFollowing={isFollowing ?? false} theme={theme} />
+      )}
     </div>
   );
 }
-
-// export const DummyProfile = ({ user, floatingChildren }) => {
-//   return (
-//     <div>
-//       <div className="flex flex-nowrap items-center align-center">
-//         <img
-//           src={user?.profileImageUrl}
-//           className="rounded-full h-12 w-12"
-//         ></img>
-//         <div className="pl-4 float-right">
-//           <p>{user.username}</p>
-//           <p className="text-sm text-indigo-600">@{user.handle}</p>
-//         </div>
-//         <div className="float-left">{floatingChildren}</div>
-//         {user?.verified ? (
-//           <div className="px-4">
-//             {/* <Verified className='text-indigo-600 h-6 w-6' /> */}
-//           </div>
-//         ) : null}
-//       </div>
-//     </div>
-//   );
-// };
