@@ -10,22 +10,26 @@ export default function RefreshablePostList({ initialPosts, dynamicStyles }) {
   const [refreshed, setRefreshed] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  const fetchPosts = async () => {
     setLoading(true);
+    try {
+      const response = await fetch("/api/posts/recent"); // Fetch fresh posts from the API
+      const newPosts = await response.json();
+      setPosts(newPosts);
+    } catch (error) {
+      console.error("Failed to fetch posts:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const fetchPosts = async () => {
-      try {
-        const response = await fetch("/api/posts/recent"); // Fetch fresh posts from the API
-        const newPosts = await response.json();
-        setPosts(newPosts);
-      } catch (error) {
-        console.error("Failed to fetch posts:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  useEffect(() => {
     fetchPosts();
   }, [refreshed]);
+
+  useEffect(() => {
+    setPosts(initialPosts);
+  }, [initialPosts]);
 
   return (
     <div className="space-y-4">

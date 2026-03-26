@@ -19,10 +19,11 @@ import { Profile } from "@prisma/client";
 import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import { ProfileContext } from "@/app/profilecontext";
 import post from "@/app/app/compose/post";
-import { randomUUID } from "crypto";
+import { useRouter } from "next/navigation";
 
 export default function Create() {
   const { user } = useUser();
+  const router = useRouter();
   const [content, setContent] = useState("");
 
   const formRef = useRef<HTMLFormElement>(null);
@@ -147,7 +148,8 @@ export default function Create() {
       console.log(formData.get("post"));
     }
 
-    postWithUserID(formData);
+    await postWithUserID(formData);
+    router.refresh();
     setContent("");
   };
 
