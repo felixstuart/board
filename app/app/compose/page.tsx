@@ -19,7 +19,6 @@ import { Profile } from "@prisma/client";
 import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import { ProfileContext } from "@/app/profilecontext";
 import post from "@/app/app/compose/post";
-import { randomUUID } from "crypto";
 
 export default function Create() {
   const { user } = useUser();
@@ -134,20 +133,17 @@ export default function Create() {
 
     const id = await handleFileSubmit(e);
 
-    // Ensure at least a space or newline before ?img:
-    const separator =
-      content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
-    const updatedContent = `${content}${separator}?img:${id}`;
-
-    setContent(updatedContent);
-
     const formData = new FormData(formRef.current!);
     if (id) {
-      formData.set("post", updatedContent); // Ensure the correct content is sent
-      console.log(formData.get("post"));
+      // Ensure at least a space or newline before ?img:
+      const separator =
+        content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
+      const updatedContent = `${content}${separator}?img:${id}`;
+      setContent(updatedContent);
+      formData.set("post", updatedContent);
     }
 
-    postWithUserID(formData);
+    await postWithUserID(formData);
     setContent("");
   };
 

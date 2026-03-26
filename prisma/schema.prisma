@@ -80,7 +80,6 @@ model Organization {
   brandColor      String @default("indigo")
   brandBrightness String @default("500")
 
-  Club    Club[]
   Profile Profile[]
   Post    Post[]
   Reply   Reply[]

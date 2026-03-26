@@ -24,9 +24,7 @@ export default function ComposeModal() {
   const [content, setContent] = useState("");
 
   const dynamicStyles = useContext(DynamicStyleContext) as DynamicStyle;
-  const profile = useContext(ProfileContext) as Profile & {
-    clubs?: { name: string }[];
-  };
+  const profile = useContext(ProfileContext) as Profile;
 
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -117,19 +115,17 @@ export default function ComposeModal() {
 
     const id = await handleFileSubmit(e);
 
-    // Ensure at least a space or newline before ?img:
-    const separator =
-      content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
-    const updatedContent = `${content}${separator}?img:${id}`;
-
-    setContent(updatedContent);
     const formData = new FormData(formRef.current!);
     if (id) {
-      formData.set("post", updatedContent); // Ensure the correct content is sent
-      console.log(formData.get("post"));
+      // Ensure at least a space or newline before ?img:
+      const separator =
+        content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
+      const updatedContent = `${content}${separator}?img:${id}`;
+      setContent(updatedContent);
+      formData.set("post", updatedContent);
     }
 
-    postWithUserID(formData);
+    await postWithUserID(formData);
     onDismiss();
   };
 
@@ -169,20 +165,6 @@ export default function ComposeModal() {
           <div>
             <ProfileMini user={profile} theme={dynamicStyles} />
 
-            <p className="text-slate-400 text-sm py-2 space-x-16">
-              via
-              <select
-                className="border border-gray-300 rounded-md text-slate-400 px-2 bg-white hover:border-gray-400 focus:outline-none appearance-none"
-                name="clubName"
-              >
-                {profile!.clubs?.map((club) => (
-                  <option key={club.name} value={club.name}>
-                    {club.name}
-                  </option>
-                ))}
-                <option>None</option>
-              </select>
-            </p>
             <div className="p-4 w-full h-full">
               <label className="flex w-full flex-col">
                 <div

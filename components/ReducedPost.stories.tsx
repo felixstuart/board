@@ -31,7 +31,6 @@ export const Default: Story = {
       createdAt: new Date(),
       updatedAt: new Date(),
       userId: "xxxx-xxxx-xxxx-xxxx",
-      clubId: null,
       orgId: "xxxx-xxxx-xxxx-xxxx",
     },
     theme: {

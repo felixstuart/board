@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
 export default async function post(
@@ -28,6 +29,7 @@ export default async function post(
         },
       },
     });
+    revalidatePath('/app');
   } catch (error) {
     console.error(error);
     return null;
