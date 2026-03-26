@@ -11,10 +11,14 @@ export default function ReducedPost({
   profile,
   post,
   theme,
+  currentUserId,
+  isFollowing,
 }: {
   profile: Profile;
   post: Post & { likedBy: Profile[] };
   theme?: DynamicStyle;
+  currentUserId?: string;
+  isFollowing?: boolean;
 }): React.ReactElement {
   const date = new Date(post?.createdAt);
   const dateStr = date.toLocaleDateString("en-US", {

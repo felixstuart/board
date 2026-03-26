@@ -46,7 +46,8 @@ model Follower {
   follower_id String
   leader_id   String
   store_id    String  @unique @default(cuid())
-  leader      Profile @relation(fields: [leader_id], references: [id], onDelete: Cascade)
+  follower    Profile @relation("Followers", fields: [follower_id], references: [id], onDelete: Cascade)
+  leader      Profile @relation("Leaders", fields: [leader_id], references: [id], onDelete: Cascade)
 }
 
 model Reply {
@@ -76,9 +77,11 @@ model Organization {
   auth0Id String @unique
 
   // branding info
-  logoUrl         String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
-  brandColor      String @default("indigo")
-  brandBrightness String @default("500")
+  logoUrl          String @default("https://via.placeholder.com/150x50?text=Crossland+High+School")
+  brandColor       String @default("indigo")
+  brandBrightness  String @default("500")
+  emailDomain      String @default("")
+  calendarFeedUrl  String @default("")
 
   Profile Profile[]
   Post    Post[]

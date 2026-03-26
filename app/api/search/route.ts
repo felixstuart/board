@@ -16,7 +16,7 @@ export const GET = withApiAuthRequired(async function GET(
   const prisma = withOrganization(defaultPrisma, user.org_id);
 
   if (!query) {
-    return res.json();
+    return NextResponse.json({ posts: [], profiles: [] });
   }
 
   const posts = await prisma.post.findMany({
