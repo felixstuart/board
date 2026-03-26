@@ -1,9 +1,7 @@
 "use server";
 
-import {
-  prisma as defaultPrisma,
-  withOrganization,
-} from "@/utils";
+import { revalidatePath } from "next/cache";
+import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
 export default async function post(
   cognitoId: string,
@@ -31,6 +29,7 @@ export default async function post(
         },
       },
     });
+    revalidatePath('/app');
   } catch (error) {
     console.error(error);
     return null;

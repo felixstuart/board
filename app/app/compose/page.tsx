@@ -16,7 +16,6 @@ import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import { ProfileContext } from "@/app/profilecontext";
 import post from "@/app/app/compose/post";
 
-
 export default function Create() {
   const [content, setContent] = useState("");
 
@@ -130,29 +129,18 @@ export default function Create() {
 
     let finalContent = content;
 
-    if (file) {
-      const id = await handleFileSubmit(e);
-      if (id) {
-        const separator =
-          content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
-        finalContent = `${content}${separator}?img:${id}`;
-      }
+    const formData = new FormData(formRef.current!);
+    if (id) {
+      // Ensure at least a space or newline before ?img:
+      const separator =
+        content.endsWith(" ") || content.endsWith("\n") ? "" : " ";
+      const updatedContent = `${content}${separator}?img:${id}`;
+      setContent(updatedContent);
+      formData.set("post", updatedContent);
     }
 
-    if (!finalContent.trim()) return;
-
-    const formData = new FormData();
-    formData.set("post", finalContent);
-
-    try {
-      setPosting(true);
-      await postWithUserID(formData);
-      setContent("");
-      setFile(null);
-      if (inputRef.current) inputRef.current.innerHTML = "";
-    } finally {
-      setPosting(false);
-    }
+    await postWithUserID(formData);
+    setContent("");
   };
 
   return (

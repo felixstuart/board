@@ -18,8 +18,7 @@ model Profile {
   role               String       @default("student")
   profileImageUrl    String       @default("https://api.dicebear.com/5.x/micah/svg?backgroundColor=b6e3f4&?seed=fdasx")
   backgroundImageUrl String       @default("https://picsum.photos/400/250")
-  followers          Follower[]   @relation("Leaders")
-  following          Follower[]   @relation("Followers")
+  followers          Follower[]
   tweets             Post[]
   replies            Reply[]
   likedTweets        Post[]       @relation("ProfileLikes")
