@@ -123,19 +123,19 @@ export default function EditableProfile({
         )}
       </div>
 
-      <div className="flex flex-col p-8 -mt-12 flex-nowrap">
+      <div className="-mt-12 flex flex-col flex-nowrap px-6 py-8">
         {/* Profile image */}
         <div className="relative w-24 h-24">
           <img
             src={profileImageUrl}
-            className="w-24 h-24 rounded-full border-2 border-white object-cover"
+            className="h-24 w-24 border-2 border-manila object-cover"
           />
           {editing && (
             <>
               <button
                 type="button"
                 onClick={() => profileInputRef.current?.click()}
-                className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white"
+                className="absolute inset-0 flex items-center justify-center bg-chalk/60 text-manila"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -176,20 +176,20 @@ export default function EditableProfile({
           <div>
             {editing ? (
               <input
-                className="text-4xl font-bold text-slate-600 dark:text-slate-50 bg-transparent border-b border-slate-300 focus:outline-none"
+                className="border-b border-chalk/30 bg-transparent font-display text-4xl font-black tracking-[-0.03em] text-chalk focus:border-ditto focus:outline-none"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             ) : (
               <h1
-                className="text-4xl font-bold text-slate-600 dark:text-slate-50"
+                className="font-display text-4xl font-black tracking-[-0.03em] text-chalk"
                 data-testid="account-name"
               >
                 {username}
               </h1>
             )}
-            <p className="text-gray-400 text-sm capitalize">{profile.role}</p>
-            <p className={`text-sm ${theme?.text ?? "text-indigo-600"}`}>
+            <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/50">{profile.role}</p>
+            <p className={`font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] ${theme?.text ?? "text-indigo-600"}`}>
               @{profile.handle}
             </p>
           </div>
@@ -202,14 +202,14 @@ export default function EditableProfile({
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className={`px-3 py-1 rounded-full text-white text-sm ${theme?.background ?? "bg-indigo-500"} disabled:opacity-50`}
+                    className={`px-4 py-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] text-white ${theme?.background ?? "bg-indigo-500"} disabled:opacity-50`}
                   >
                     {saving ? "Saving…" : "Save"}
                   </button>
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="px-3 py-1 rounded-full text-sm border border-slate-300 text-slate-600 dark:text-slate-300 dark:border-slate-600"
+                    className="border border-chalk/30 px-4 py-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] text-chalk/70 transition-colors hover:border-chalk"
                   >
                     Cancel
                   </button>
@@ -218,7 +218,7 @@ export default function EditableProfile({
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                  className="p-1.5 text-chalk/45 transition-colors hover:text-ditto"
                   title="Edit profile"
                 >
                   <svg

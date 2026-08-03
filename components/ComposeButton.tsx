@@ -7,14 +7,12 @@ export default function ComposeButton({
   dynamicStyles: DynamicStyle;
 }) {
   return (
-    <div>
-      <Link href="/app/compose" passHref>
-        <button
-          className={`${dynamicStyles.background} rounded-full text-white px-2 p-2`}
-        >
-          Compose
-        </button>
-      </Link>
-    </div>
+    <Link href="/app/compose" passHref className="block">
+      <button
+        className={`${dynamicStyles.background} w-full px-5 py-3 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-90`}
+      >
+        Compose
+      </button>
+    </Link>
   );
 }

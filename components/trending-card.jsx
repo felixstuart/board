@@ -4,10 +4,10 @@ import React from 'react'
 
 export const TrendingCard = () => {
     return (
-        <div className="bg-slate-50 rounded-lg items-center p-4 flex-nowrap flow-root justify-center w-full">
+        <div className="w-full flex-nowrap flow-root items-center justify-center border border-chalk/25 bg-manila-deep/40 p-4">
             <div className="float-left">
-                <h2 className="dark:text-white text-lg text-slate-700">Celtics @ Raptors</h2>
-                <p className="dark:slate-50 text-slate-500">1.7k Posts</p>
+                <h2 className="font-display text-lg font-bold text-chalk">Celtics @ Raptors</h2>
+                <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/50">1.7k Posts</p>
             </div>
             <div className="self-left px-4 float-right">
                 {/* <More className="h-6 w-6 text-slate-700" /> */}

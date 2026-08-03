@@ -26,10 +26,10 @@ export default function FollowButton({
     <button
       onClick={handleClick}
       disabled={pending}
-      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
+      className={`border px-3.5 py-1.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] transition-colors ${
         following
-          ? "border-slate-200 text-slate-500 dark:border-slate-600 dark:text-slate-400 hover:border-red-200 hover:text-red-400"
-          : `${theme?.background ?? "bg-indigo-500"} text-white border-transparent hover:opacity-90`
+          ? "border-chalk/30 text-chalk/60 hover:border-grade hover:text-grade"
+          : `${theme?.background ?? "bg-indigo-500"} border-transparent text-white hover:opacity-90`
       } disabled:opacity-50`}
     >
       {following ? "Following" : "Follow"}

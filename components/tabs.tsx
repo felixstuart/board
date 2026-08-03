@@ -29,53 +29,52 @@ export const Tabs = ({
     setActive(getTab(path));
   }, [path]);
 
+  const base =
+    "flex flex-nowrap items-center gap-3 px-4 py-3 font-marginalia text-[0.75rem] uppercase tracking-[0.16em] transition-colors";
   const tabStyles = {
-    inactive:
-      "font-bold hover:bg-slate-100 rounded-lg p-4 dark:hover:bg-slate-700 dark:text-white bg-slate-50 flex flex-nowrap items-center space-x-4 dark:bg-slate-600",
-    active: `font-bold rounded-lg p-4 text-white flex flex-nowrap items-center space-x-4 ${dynamicStyles.background}`,
+    inactive: `${base} text-chalk/65 hover:bg-chalk/5 hover:text-chalk`,
+    // The organization's own brand colour marks the current section.
+    active: `${base} text-white ${dynamicStyles.background}`,
   };
 
+  const items = [
+    { label: "Home", href: "/app", index: 0, show: true },
+    { label: "Explore", href: "/app/explore", index: 1, show: true },
+    { label: "Search", href: "/app/search", index: 2, show: true },
+    {
+      label: "Moderate",
+      href: "/app/moderate",
+      index: 3,
+      show: role === "teacher" || role === "admin",
+    },
+    {
+      label: "Settings",
+      href: "/app/management",
+      index: 4,
+      show: role === "admin",
+    },
+  ];
+
   return (
-    <ul className="space-y-2">
-      <Link
-        className={tab !== 0 ? tabStyles.inactive : tabStyles.active}
-        onClick={() => setActive(0)}
-        href="/app"
-      >
-        <li>Home</li>
-      </Link>
-      <Link
-        className={tab !== 1 ? tabStyles.inactive : tabStyles.active}
-        onClick={() => setActive(1)}
-        href="/app/explore"
-      >
-        <li>Explore</li>
-      </Link>
-      <Link
-        className={tab !== 2 ? tabStyles.inactive : tabStyles.active}
-        onClick={() => setActive(2)}
-        href="/app/search"
-      >
-        <li>Search</li>
-      </Link>
-      {(role === "teacher" || role === "admin") && (
-        <Link
-          className={tab !== 3 ? tabStyles.inactive : tabStyles.active}
-          onClick={() => setActive(3)}
-          href="/app/moderate"
-        >
-          <li>Moderate</li>
-        </Link>
-      )}
-      {role === "admin" && (
-        <Link
-          className={tab !== 4 ? tabStyles.inactive : tabStyles.active}
-          onClick={() => setActive(4)}
-          href="/app/management"
-        >
-          <li>Settings</li>
-        </Link>
-      )}
+    <ul className="border-t border-chalk/20">
+      {items
+        .filter((item) => item.show)
+        .map((item) => (
+          <li key={item.href} className="border-b border-chalk/15">
+            <Link
+              className={
+                tab !== item.index ? tabStyles.inactive : tabStyles.active
+              }
+              onClick={() => setActive(item.index)}
+              href={item.href}
+            >
+              <span className="tabular-nums opacity-45">
+                {String(item.index + 1).padStart(2, "0")}
+              </span>
+              {item.label}
+            </Link>
+          </li>
+        ))}
     </ul>
   );
 };

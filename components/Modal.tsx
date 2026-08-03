@@ -5,7 +5,7 @@ export default function Modal({ children }: { children: React.ReactNode }) {
   return (
     <Dialog.Root>
       <Dialog.Trigger asChild>
-        <button className={`text-white bg-indigo-800 px-4 py-2 rounded-full`}>
+        <button className="bg-chalk px-5 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-manila transition-colors hover:bg-ditto">
           Post
         </button>
       </Dialog.Trigger>

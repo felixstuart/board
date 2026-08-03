@@ -4,6 +4,7 @@ import { prisma, withOrganization } from "@/utils";
 import { containsProfanity } from "@/lib/profanityList";
 import { deletePost } from "@/app/actions/deletePost";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
+import PageHeading from "@/components/PageHeading";
 
 function StatusIndicator({ flagged, total }: { flagged: number; total: number }) {
   const pct = total === 0 ? 0 : flagged / total;
@@ -12,24 +13,21 @@ function StatusIndicator({ flagged, total }: { flagged: number; total: number })
   if (pct > 0.1) { color = "red"; label = "Action required"; }
   else if (pct > 0) { color = "amber"; label = "Needs attention"; }
 
-  const ringClass = color === "green"
-    ? "bg-green-500 ring-green-400/40"
-    : color === "amber"
-    ? "bg-amber-400 ring-amber-300/40"
-    : "bg-red-500 ring-red-400/40";
-
-  const textClass = color === "green"
-    ? "text-green-700 bg-green-50 border-green-100"
-    : color === "amber"
-    ? "text-amber-700 bg-amber-50 border-amber-100"
-    : "text-red-700 bg-red-50 border-red-100";
+  // Chalk for calm, grading orange for anything that wants a teacher's eye.
+  const dotClass = color === "green" ? "bg-chalk/45" : "bg-grade";
+  const textClass =
+    color === "green"
+      ? "border-chalk/30 text-chalk/70"
+      : "border-grade text-grade";
 
   return (
-    <div className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-sm font-medium ${textClass}`}>
-      <span className={`w-2.5 h-2.5 rounded-full ring-4 ${ringClass}`} />
+    <div
+      className={`inline-flex items-center gap-2.5 border px-4 py-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] ${textClass}`}
+    >
+      <span className={`h-2 w-2 flex-shrink-0 ${dotClass}`} />
       {label}
       {total > 0 && (
-        <span className="opacity-60 font-normal">
+        <span className="tabular-nums opacity-70">
           — {flagged} of {total} post{total !== 1 ? "s" : ""} flagged
         </span>
       )}
@@ -46,8 +44,10 @@ export default async function ModeratePage() {
   const profile = await prisma.profile.findUnique({ where: { cognitoId: user.sub } });
   if (!profile || (profile.role !== "admin" && profile.role !== "teacher")) {
     return (
-      <main className="p-8">
-        <p className="text-slate-500">You don't have permission to view this page.</p>
+      <main className="px-6 py-10">
+        <p className="font-plex text-[0.95rem] text-chalk/65">
+          Moderation is for teachers and admins. Your account is neither.
+        </p>
       </main>
     );
   }
@@ -65,52 +65,61 @@ export default async function ModeratePage() {
   const flaggedIds = new Set(flaggedPosts.map((p) => p.id));
 
   return (
-    <main className="p-6 space-y-6 max-w-2xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-700 dark:text-slate-100 mb-3">Moderation</h1>
+    <main>
+      <PageHeading
+        eyebrow="§ Moderation"
+        title="Every post, newest first."
+        subtitle="Board flags posts against the profanity list. It does not delete anything on its own — that call is yours."
+      />
+      <div className="px-6 py-6">
         <StatusIndicator flagged={flaggedPosts.length} total={posts.length} />
       </div>
 
       {posts.length === 0 && (
-        <p className="text-slate-400 text-sm">No posts yet.</p>
+        <p className="px-6 pb-10 font-plex text-[0.95rem] text-chalk/55">
+          No posts yet.
+        </p>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-3 px-6 pb-10">
         {posts.map((post) => {
           const isFlagged = flaggedIds.has(post.id);
           return (
             <div
               key={post.id}
-              className={`rounded-xl border p-4 bg-white dark:bg-slate-800 ${
+              className={`border bg-manila-deep/40 p-5 ${
                 isFlagged
-                  ? "border-l-4 border-l-red-400 border-red-100 dark:border-red-800"
-                  : "border-slate-100 dark:border-slate-700"
+                  ? "border-chalk/25 border-l-2 border-l-grade"
+                  : "border-chalk/25"
               }`}
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-2 flex items-center gap-2">
                     <img
                       src={post.profile?.profileImageUrl}
-                      className="w-6 h-6 rounded-full flex-shrink-0"
+                      alt=""
+                      className="h-6 w-6 flex-shrink-0 border border-chalk/25 object-cover"
                     />
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="font-plex text-[0.9rem] font-medium text-chalk">
                       {post.profile?.username}
                     </span>
-                    <span className={`text-xs ${dynamicStyles.text}`}>
+                    <span
+                      className={`font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] ${dynamicStyles.text}`}
+                    >
                       @{post.profile?.handle}
                     </span>
                     {isFlagged && (
-                      <span className="ml-auto flex items-center gap-1 text-xs text-red-500 font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 ring-2 ring-red-300/40" />
+                      <span className="ml-auto flex items-center gap-1.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] text-grade">
+                        <span className="h-1.5 w-1.5 bg-grade" />
                         Flagged
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 break-words">
+                  <p className="break-words font-plex text-[0.95rem] leading-[1.55] text-chalk/85">
                     {post.postData}
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="mt-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/45">
                     {new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 </div>
@@ -122,7 +131,7 @@ export default async function ModeratePage() {
                 >
                   <button
                     type="submit"
-                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-red-500 border border-red-100 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="flex-shrink-0 border border-chalk/30 px-3.5 py-1.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/65 transition-colors hover:border-grade hover:text-grade"
                   >
                     Delete
                   </button>

@@ -43,6 +43,21 @@ const config: Config = {
         "gradient-conic":
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
+      // Landing page palette. Kept separate from the app's indigo brand
+      // tokens so tenant branding is unaffected.
+      colors: {
+        manila: "#EFE6D3",
+        "manila-deep": "#E4D9C1",
+        chalk: "#22302A",
+        ditto: "#453A8B",
+        "ditto-tint": "#A79BE0",
+        grade: "#DE4B26",
+      },
+      fontFamily: {
+        display: ["var(--font-archivo)", "Helvetica Neue", "sans-serif"],
+        plex: ["var(--font-plex-sans)", "system-ui", "sans-serif"],
+        marginalia: ["var(--font-plex-mono)", "ui-monospace", "monospace"],
+      },
     },
   },
   safelist: [

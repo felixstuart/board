@@ -1,6 +1,7 @@
 import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
 import { getRecentPosts, getProfile, prisma } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
+import PageHeading from "@/components/PageHeading";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 
 export default withPageAuthRequired(
@@ -23,19 +24,16 @@ export default withPageAuthRequired(
     const followingSet = new Set(follows.map((f) => f.leader_id));
 
     return (
-      <main className="divide-y-2">
-        <div className="p-4">
-          <h1 className="text-4xl text-slate-800 font-bold dark:text-slate-50">
-            Explore
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Discover posts from your school community
-          </p>
-        </div>
-        <div className="p-4 space-y-2">
+      <main>
+        <PageHeading
+          eyebrow="§ Explore"
+          title="Everything posted at your school."
+          subtitle="Newest first, from every teacher, club and student in the building — including the ones you don't follow."
+        />
+        <div className="space-y-3 px-6 py-6">
           {posts.length === 0 && (
-            <p className="text-slate-400 text-sm py-8 text-center">
-              No posts yet. Be the first to share something!
+            <p className="py-12 font-plex text-[0.95rem] text-chalk/55">
+              Nothing posted yet. Someone has to go first.
             </p>
           )}
           {posts.filter((post) => post.profile).map((post) => (

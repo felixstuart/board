@@ -18,7 +18,7 @@ export default function ProgressBar({
   }
   return (
     <Progress.Root
-      className="relative overflow-hidden bg-slate-200 rounded-full w-full h-7"
+      className="relative h-2 w-full overflow-hidden bg-chalk/15"
       style={{
         // Fix overflow clipping in Safari
         // https://gist.github.com/domske/b66047671c780a238b51c51ffde8d3a0

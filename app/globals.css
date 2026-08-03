@@ -1,3 +1,88 @@
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
+
+@layer base {
+  :root {
+    /* Landing page art direction: 1968 Swiss school notice board.
+       Manila card stock, chalkboard, spirit-duplicator ink, grading pencil. */
+    --manila: #efe6d3;
+    --manila-deep: #e4d9c1;
+    --chalk: #22302a;
+    --ditto: #453a8b;
+    --ditto-tint: #a79be0;
+    --grade: #de4b26;
+  }
+
+  /* The whole product reads in Plex; Archivo is reserved for display. */
+  body {
+    font-family: var(--font-plex-sans), system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Body copy sits on a deliberate 64ch measure. */
+  .measure {
+    max-width: 64ch;
+  }
+
+  /* Hero notice card: pushed past the right edge of the viewport at every
+     width, so the bleed is a constant 4rem regardless of gutter size.
+     The 2.5rem term is the container's own right padding. */
+  .hero-pin {
+    transform: rotate(-1.15deg);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-pin {
+      transform: translateX(
+          clamp(0px, calc((100vw - 1240px) / 2 + 2.5rem + 4rem), 280px)
+        )
+        rotate(-1.15deg);
+    }
+  }
+
+  /* Struck-out subject line. Scales from the left, no bounce. */
+  .strike-rule {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .strike-rule[data-struck="true"] {
+    transform: scaleX(1);
+  }
+
+  .strike-row {
+    transition: opacity 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .strike-row[data-struck="true"] {
+    opacity: 0.34;
+  }
+
+  .resolve-card {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 520ms ease-out, transform 520ms ease-out;
+  }
+
+  .resolve-card[data-resolved="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Outline word used as a bleeding watermark in the dark band. */
+  .outline-word {
+    -webkit-text-stroke: 1.5px rgba(167, 155, 224, 0.42);
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strike-rule,
+  .strike-row,
+  .resolve-card {
+    transition-duration: 1ms !important;
+  }
+}

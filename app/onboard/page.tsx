@@ -3,6 +3,14 @@ import { useState } from "react";
 
 const TOTAL_STEPS = 5;
 
+const STEP_NAMES = [
+  "What you'll need",
+  "School info",
+  "Domain & login",
+  "Branding",
+  "Confirm",
+];
+
 const TAILWIND_COLORS = [
   "red", "orange", "amber", "green", "teal", "sky", "blue", "indigo", "violet", "purple", "pink",
 ];
@@ -25,25 +33,71 @@ const LOGIN_SCHEMES = [
   { label: "Google", value: "google-oauth2" },
 ];
 
-function ProgressBar({ step }: { step: number }) {
-  const pct = Math.round(((step) / TOTAL_STEPS) * 100);
+/** Ruled index of the five steps — the same marginalia motif as the landing page. */
+function StepIndex({ step }: { step: number }) {
   return (
-    <div className="w-full mb-8">
-      <div className="flex justify-between text-xs text-slate-400 mb-2">
-        <span>Step {step} of {TOTAL_STEPS}</span>
-        <span>{pct}%</span>
+    <nav aria-label="Setup steps">
+      <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.24em] text-ditto">
+        § Setup
+      </p>
+      <ol className="mt-6 border-t border-chalk/25">
+        {STEP_NAMES.map((name, i) => {
+          const n = i + 1;
+          const isCurrent = n === step;
+          const isDone = n < step;
+          return (
+            <li
+              key={name}
+              aria-current={isCurrent ? "step" : undefined}
+              className="flex items-baseline gap-3 border-b border-chalk/15 py-3"
+            >
+              <span
+                className={`font-marginalia text-[0.6875rem] tabular-nums ${
+                  isCurrent ? "text-ditto" : "text-chalk/40"
+                }`}
+              >
+                {String(n).padStart(2, "0")}
+              </span>
+              <span
+                className={`font-plex text-[0.9rem] ${
+                  isCurrent
+                    ? "font-medium text-chalk"
+                    : isDone
+                      ? "text-chalk/45 line-through decoration-chalk/30"
+                      : "text-chalk/45"
+                }`}
+              >
+                {name}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+function ProgressBar({ step }: { step: number }) {
+  const pct = Math.round((step / TOTAL_STEPS) * 100);
+  return (
+    <div className="mb-10 w-full">
+      <div className="mb-2 flex justify-between font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/55">
+        <span>
+          Step {String(step).padStart(2, "0")} / {TOTAL_STEPS}
+        </span>
+        <span className="tabular-nums">{pct}%</span>
       </div>
-      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+      <div className="h-[3px] w-full bg-chalk/15">
         <div
-          className="h-full bg-gradient-to-r from-indigo-500 to-blue-400 rounded-full transition-all duration-500"
-          style={{ width: `${pct}%` }}
+          className="h-full origin-left bg-ditto transition-transform duration-500 ease-out"
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
     </div>
   );
 }
 
-function StepWrapper({ title, subtitle, children, onBack, onNext, nextLabel = "Continue →", nextDisabled = false, onSubmit, submitting = false }: {
+function StepWrapper({ title, subtitle, children, onBack, onNext, nextLabel = "Continue", nextDisabled = false, onSubmit, submitting = false }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
@@ -56,19 +110,30 @@ function StepWrapper({ title, subtitle, children, onBack, onNext, nextLabel = "C
 }) {
   return (
     <div className="animate-fade-in">
-      <h2 className="text-2xl font-bold text-slate-700 mb-1">{title}</h2>
-      {subtitle && <p className="text-slate-400 text-sm mb-6">{subtitle}</p>}
-      <div className="space-y-4">{children}</div>
-      <div className="flex justify-between mt-8">
+      <h2 className="font-display text-[1.75rem] font-black leading-[1.05] tracking-[-0.03em] text-chalk sm:text-[2.1rem]">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="measure mt-3 font-plex text-[1rem] leading-[1.55] text-chalk/70">
+          {subtitle}
+        </p>
+      )}
+      <div className="mt-8 space-y-6">{children}</div>
+      <div className="mt-10 flex items-center justify-between border-t border-chalk/20 pt-6">
         {onBack ? (
-          <button onClick={onBack} className="text-slate-400 text-sm hover:text-slate-600 transition-colors">
-            ← Back
+          <button
+            onClick={onBack}
+            className="border-b-2 border-chalk/25 pb-0.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/70 transition-colors hover:border-ditto hover:text-ditto"
+          >
+            Back
           </button>
-        ) : <span />}
+        ) : (
+          <span />
+        )}
         <button
           onClick={onSubmit ?? onNext}
           disabled={nextDisabled || submitting}
-          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-blue-400 text-white font-semibold text-sm shadow hover:shadow-md transition-all disabled:opacity-40"
+          className="bg-chalk px-7 py-3.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-manila transition-colors hover:bg-ditto disabled:cursor-not-allowed disabled:bg-chalk/25 disabled:text-chalk/50"
         >
           {submitting ? "Creating…" : nextLabel}
         </button>
@@ -77,16 +142,24 @@ function StepWrapper({ title, subtitle, children, onBack, onNext, nextLabel = "C
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-600 mb-1">{label}</label>
-      {children}
+      <label className="block font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/65">
+        {label}
+      </label>
+      <div className="mt-2.5">{children}</div>
+      {hint && (
+        <p className="mt-2 font-plex text-[0.85rem] leading-[1.5] text-chalk/55">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
 
-const inputCls = "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300 transition";
+const inputCls =
+  "w-full border border-chalk/30 bg-manila px-4 py-3 font-plex text-[0.95rem] text-chalk placeholder:text-chalk/35 transition-colors focus:border-ditto focus:outline-none focus:ring-1 focus:ring-ditto";
 
 export default function OnboardPage() {
   const [step, setStep] = useState(1);
@@ -129,177 +202,278 @@ export default function OnboardPage() {
   };
 
   return (
-    <div className="w-full max-w-md">
-      <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/60 p-8">
-        <ProgressBar step={step} />
+    <div className="mx-auto grid w-full max-w-[1100px] grid-cols-12 gap-x-6 gap-y-12">
+      {/* Marginalia column */}
+      <div className="col-span-12 lg:col-span-4">
+        <div className="lg:sticky lg:top-14">
+          <StepIndex step={step} />
+        </div>
+      </div>
 
-        {step === 1 && (
-          <StepWrapper
-            title="Welcome to Board"
-            subtitle="Let's get your school set up. This takes about 5 minutes."
-            onNext={next}
-            nextLabel="Let's go →"
-          >
-            <div className="bg-indigo-50 rounded-xl p-4 text-sm text-indigo-700 space-y-2">
-              <p className="font-semibold">What we'll set up:</p>
-              <ul className="space-y-1 text-indigo-600">
-                <li>✓ Your school's profile and branding</li>
-                <li>✓ Email domain for auto-enrollment</li>
-                <li>✓ Login methods for students and staff</li>
-                <li>✓ School calendar integration</li>
-              </ul>
-            </div>
-          </StepWrapper>
-        )}
+      {/* The form panel, dropped off the shared baseline. */}
+      <div className="col-span-12 lg:col-span-7 lg:col-start-6">
+        <div className="border border-chalk/30 bg-manila-deep/60 p-7 shadow-[6px_6px_0_0_rgba(34,48,42,0.14)] sm:p-10">
+          <ProgressBar step={step} />
 
-        {step === 2 && (
-          <StepWrapper
-            title="School info"
-            subtitle="Tell us about your school."
-            onBack={back}
-            onNext={next}
-            nextDisabled={!orgName || !displayName}
-          >
-            <Field label="School name">
-              <input
-                className={inputCls}
-                placeholder="Crossland High School"
-                value={displayName}
-                onChange={(e) => {
-                  setDisplayName(e.target.value);
-                  setOrgName(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, ""));
-                }}
-              />
-            </Field>
-            <Field label="URL slug (auto-generated)">
-              <input className={`${inputCls} bg-slate-50 text-slate-400`} value={orgName} readOnly />
-            </Field>
-            <Field label="Logo URL (optional)">
-              <input className={inputCls} placeholder="https://..." value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} />
-            </Field>
-          </StepWrapper>
-        )}
-
-        {step === 3 && (
-          <StepWrapper
-            title="Domain & login"
-            subtitle="Control who can join and how they sign in."
-            onBack={back}
-            onNext={next}
-            nextDisabled={!emailDomain || loginSchemes.length === 0}
-          >
-            <Field label="Email domain for auto-enrollment">
-              <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-indigo-300">
-                <span className="px-3 text-slate-400 text-sm border-r border-slate-200 py-2.5 bg-slate-50">@</span>
-                <input
-                  className="flex-1 px-3 py-2.5 text-sm focus:outline-none"
-                  placeholder="crossland.edu"
-                  value={emailDomain}
-                  onChange={(e) => setEmailDomain(e.target.value.toLowerCase())}
-                />
-              </div>
-            </Field>
-            <Field label="Login methods">
-              <div className="space-y-2 mt-1">
-                {LOGIN_SCHEMES.map((s) => (
-                  <label key={s.value} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors">
-                    <input type="checkbox" checked={loginSchemes.includes(s.value)} onChange={() => toggleScheme(s.value)} className="w-4 h-4 rounded text-indigo-500" />
-                    <span className="text-sm text-slate-700 font-medium">{s.label}</span>
-                  </label>
-                ))}
-              </div>
-            </Field>
-          </StepWrapper>
-        )}
-
-        {step === 4 && (
-          <StepWrapper
-            title="Branding"
-            subtitle="Pick your school's colors."
-            onBack={back}
-            onNext={next}
-          >
-            <Field label="Brand color">
-              <div className="flex flex-wrap gap-2 mt-1 mb-3">
-                {TAILWIND_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => setBrandColor(color)}
-                    className={`w-7 h-7 rounded-full border-2 transition-transform ${brandColor === color ? "border-slate-700 scale-110" : "border-transparent"}`}
-                    style={{ backgroundColor: COLOR_HEX[color]?.["500"] }}
-                  />
-                ))}
-              </div>
-              <div className="flex gap-2">
-                {TAILWIND_BRIGHTNESSES.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    onClick={() => setBrandBrightness(b)}
-                    className={`px-2 py-0.5 rounded text-xs font-mono border transition-colors ${brandBrightness === b ? "border-slate-600 bg-slate-100 font-bold" : "border-slate-200 text-slate-400"}`}
+          {step === 1 && (
+            <StepWrapper
+              title="Five minutes, one admin account."
+              subtitle="Setting up a school on Board means telling it which email domain belongs to you and what colour to paint itself. Here is everything you'll be asked for."
+              onNext={next}
+              nextLabel="Start"
+            >
+              <ul className="border-t border-chalk/25">
+                {[
+                  "The school's name, and the domain on its email addresses",
+                  "How staff and students sign in — password, Google, or both",
+                  "One brand colour, which Board applies across your tenant",
+                  "A calendar feed URL, if the school publishes one",
+                  "The ADMIN_SECRET from your environment",
+                ].map((line, i) => (
+                  <li
+                    key={line}
+                    className="flex items-baseline gap-4 border-b border-chalk/15 py-3.5"
                   >
-                    {b}
-                  </button>
+                    <span className="font-marginalia text-[0.6875rem] tabular-nums text-chalk/40">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-plex text-[0.95rem] leading-[1.5] text-chalk/85">
+                      {line}
+                    </span>
+                  </li>
                 ))}
-              </div>
-            </Field>
-            <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl">
-              <div className="w-8 h-8 rounded-full shadow" style={{ backgroundColor: previewColor }} />
-              <div>
-                <p className="text-sm font-medium text-slate-700">Preview</p>
-                <button className="mt-1 px-4 py-1.5 rounded-full text-white text-xs font-semibold shadow-sm" style={{ backgroundColor: previewColor }}>
-                  Sample button
+              </ul>
+            </StepWrapper>
+          )}
+
+          {step === 2 && (
+            <StepWrapper
+              title="School info"
+              subtitle="The name here is what students see at the top of their feed."
+              onBack={back}
+              onNext={next}
+              nextDisabled={!orgName || !displayName}
+            >
+              <Field label="School name">
+                <input
+                  className={inputCls}
+                  placeholder="Crossland High School"
+                  value={displayName}
+                  onChange={(e) => {
+                    setDisplayName(e.target.value);
+                    setOrgName(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, ""));
+                  }}
+                />
+              </Field>
+              <Field label="URL slug" hint="Generated from the name. This becomes the school's subdomain.">
+                <input
+                  className={`${inputCls} bg-chalk/5 text-chalk/50`}
+                  value={orgName}
+                  readOnly
+                />
+              </Field>
+              <Field label="Logo URL — optional">
+                <input className={inputCls} placeholder="https://..." value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} />
+              </Field>
+            </StepWrapper>
+          )}
+
+          {step === 3 && (
+            <StepWrapper
+              title="Domain & login"
+              subtitle="Anyone with an address on this domain lands in your school. Anyone without one does not."
+              onBack={back}
+              onNext={next}
+              nextDisabled={!emailDomain || loginSchemes.length === 0}
+            >
+              <Field label="Email domain for auto-enrollment">
+                <div className="flex items-stretch border border-chalk/30 bg-manila transition-colors focus-within:border-ditto focus-within:ring-1 focus-within:ring-ditto">
+                  <span className="flex items-center border-r border-chalk/25 bg-chalk/5 px-4 font-marginalia text-[0.85rem] text-chalk/55">
+                    @
+                  </span>
+                  <input
+                    className="flex-1 bg-transparent px-4 py-3 font-plex text-[0.95rem] text-chalk placeholder:text-chalk/35 focus:outline-none"
+                    placeholder="crossland.edu"
+                    value={emailDomain}
+                    onChange={(e) => setEmailDomain(e.target.value.toLowerCase())}
+                  />
+                </div>
+              </Field>
+              <Field label="Login methods">
+                <div className="border-t border-chalk/25">
+                  {LOGIN_SCHEMES.map((s) => {
+                    const checked = loginSchemes.includes(s.value);
+                    return (
+                      <label
+                        key={s.value}
+                        className="flex cursor-pointer items-center gap-3 border-b border-chalk/15 py-3.5 transition-colors hover:text-ditto"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleScheme(s.value)}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-4 w-4 flex-shrink-0 items-center justify-center border ${
+                            checked
+                              ? "border-ditto bg-ditto"
+                              : "border-chalk/40 bg-transparent"
+                          }`}
+                        >
+                          {checked && <span className="h-1.5 w-1.5 bg-manila" />}
+                        </span>
+                        <span className="font-plex text-[0.95rem] text-chalk">
+                          {s.label}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </Field>
+            </StepWrapper>
+          )}
+
+          {step === 4 && (
+            <StepWrapper
+              title="Branding"
+              subtitle="One colour, used for buttons, links and hashtags everywhere inside your school. The paper stays the same."
+              onBack={back}
+              onNext={next}
+            >
+              <Field label="Brand colour">
+                <div className="flex flex-wrap gap-2">
+                  {TAILWIND_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={color}
+                      aria-pressed={brandColor === color}
+                      onClick={() => setBrandColor(color)}
+                      className={`h-8 w-8 border-2 transition-colors ${
+                        brandColor === color ? "border-chalk" : "border-chalk/15"
+                      }`}
+                      style={{ backgroundColor: COLOR_HEX[color]?.["500"] }}
+                    />
+                  ))}
+                </div>
+              </Field>
+              <Field label="Shade">
+                <div className="flex gap-2">
+                  {TAILWIND_BRIGHTNESSES.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      aria-pressed={brandBrightness === b}
+                      onClick={() => setBrandBrightness(b)}
+                      className={`border px-3 py-1.5 font-marginalia text-[0.6875rem] tabular-nums transition-colors ${
+                        brandBrightness === b
+                          ? "border-chalk bg-chalk text-manila"
+                          : "border-chalk/25 text-chalk/55 hover:border-chalk/50"
+                      }`}
+                    >
+                      {b}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+
+              {/* Live specimen of the tenant's own colour on Board's paper. */}
+              <div className="border border-chalk/25 bg-manila p-5">
+                <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/55">
+                  Specimen — {brandColor}-{brandBrightness}
+                </p>
+                <p className="mt-4 font-plex text-[0.95rem] leading-[1.55] text-chalk">
+                  Practice is moved to 4:30 tomorrow. Details in{" "}
+                  <span style={{ color: previewColor }}>#athletics</span>.
+                </p>
+                <button
+                  type="button"
+                  className="mt-4 px-5 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-white"
+                  style={{ backgroundColor: previewColor }}
+                >
+                  Post
                 </button>
               </div>
-            </div>
-          </StepWrapper>
-        )}
+            </StepWrapper>
+          )}
 
-        {step === 5 && (
-          <StepWrapper
-            title="Almost done"
-            subtitle="Add your calendar and confirm setup."
-            onBack={back}
-            nextLabel="Create organization →"
-            onSubmit={handleSubmit}
-            submitting={submitting}
-          >
-            <Field label="School calendar RSS/iCal URL (optional)">
-              <input
-                className={inputCls}
-                placeholder="https://calendar.google.com/calendar/ical/..."
-                value={calendarFeedUrl}
-                onChange={(e) => setCalendarFeedUrl(e.target.value)}
-              />
-              <p className="text-xs text-slate-400 mt-1">Upcoming events will appear in the app's right sidebar.</p>
-            </Field>
-            <Field label="Admin secret">
-              <input
-                type="password"
-                className={inputCls}
-                placeholder="Your ADMIN_SECRET"
-                value={adminSecret}
-                onChange={(e) => setAdminSecret(e.target.value)}
-              />
-            </Field>
-            {error && (
-              <div className="rounded-xl bg-red-50 border border-red-100 p-3 text-sm text-red-600">
-                {error}
-              </div>
-            )}
-            <div className="bg-slate-50 rounded-xl p-4 text-xs text-slate-500 space-y-1">
-              <p><span className="font-semibold">School:</span> {displayName}</p>
-              <p><span className="font-semibold">Domain:</span> @{emailDomain}</p>
-              <p><span className="font-semibold">Color:</span> {brandColor}-{brandBrightness}</p>
-              <p><span className="font-semibold">Login:</span> {loginSchemes.map(s => s === "google-oauth2" ? "Google" : "Email/Password").join(", ")}</p>
-            </div>
-          </StepWrapper>
-        )}
+          {step === 5 && (
+            <StepWrapper
+              title="Check it over"
+              subtitle="Creating the organization provisions it in Auth0 and writes the tenant row. You can change the colour later; the domain is harder to move."
+              onBack={back}
+              nextLabel="Create organization"
+              onSubmit={handleSubmit}
+              submitting={submitting}
+            >
+              <Field
+                label="Calendar feed — optional"
+                hint="RSS or iCal. Upcoming events appear in the right-hand column of the app."
+              >
+                <input
+                  className={inputCls}
+                  placeholder="https://calendar.google.com/calendar/ical/..."
+                  value={calendarFeedUrl}
+                  onChange={(e) => setCalendarFeedUrl(e.target.value)}
+                />
+              </Field>
+              <Field label="Admin secret">
+                <input
+                  type="password"
+                  className={inputCls}
+                  placeholder="Your ADMIN_SECRET"
+                  value={adminSecret}
+                  onChange={(e) => setAdminSecret(e.target.value)}
+                />
+              </Field>
+
+              <dl className="border-t-2 border-chalk">
+                {[
+                  ["School", displayName || "—"],
+                  ["Domain", emailDomain ? `@${emailDomain}` : "—"],
+                  ["Colour", `${brandColor}-${brandBrightness}`],
+                  [
+                    "Login",
+                    loginSchemes
+                      .map((s) => (s === "google-oauth2" ? "Google" : "Email/Password"))
+                      .join(", ") || "—",
+                  ],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex items-baseline justify-between gap-4 border-b border-chalk/20 py-3"
+                  >
+                    <dt className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/55">
+                      {label}
+                    </dt>
+                    <dd className="text-right font-plex text-[0.95rem] text-chalk">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              {error && (
+                <div className="border-l-2 border-grade bg-grade/5 px-4 py-3">
+                  <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-grade">
+                    Setup failed
+                  </p>
+                  <p className="mt-1.5 font-plex text-[0.9rem] text-chalk">
+                    {error}
+                  </p>
+                </div>
+              )}
+            </StepWrapper>
+          )}
+        </div>
       </div>
+
       <style>{`
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         .animate-fade-in { animation: fadeIn 0.25s ease both; }
+        @media (prefers-reduced-motion: reduce) { .animate-fade-in { animation-duration: 1ms; } }
       `}</style>
     </div>
   );

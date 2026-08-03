@@ -91,10 +91,10 @@ function parseICalDate(s: string): Date | null {
   return null;
 }
 
-const cardClass =
-  "rounded-xl border border-slate-200 dark:border-slate-600 p-4 space-y-3";
+const cardClass = "border border-chalk/25 bg-manila-deep/50 p-5 space-y-4";
 const headerClass =
-  "text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide";
+  "font-marginalia text-[0.6875rem] uppercase tracking-[0.2em] text-chalk/60 border-b border-chalk/20 pb-3";
+const emptyClass = "font-plex text-[0.9rem] text-chalk/50";
 
 export default async function RSSCalendar({ orgId }: { orgId?: string }) {
   if (!orgId) return null;
@@ -109,10 +109,8 @@ export default async function RSSCalendar({ orgId }: { orgId?: string }) {
   if (!org?.calendarFeedUrl) {
     return (
       <div className={cardClass}>
-        <h2 className={headerClass}>Upcoming Events</h2>
-        <p className="text-sm text-slate-400 dark:text-slate-500">
-          No calendar configured.
-        </p>
+        <h2 className={headerClass}>Upcoming</h2>
+        <p className={emptyClass}>No calendar feed configured.</p>
       </div>
     );
   }
@@ -131,35 +129,36 @@ export default async function RSSCalendar({ orgId }: { orgId?: string }) {
   if (upcoming.length === 0) {
     return (
       <div className={cardClass}>
-        <h2 className={headerClass}>Upcoming Events</h2>
-        <p className="text-sm text-slate-400 dark:text-slate-500">
-          No upcoming events.
-        </p>
+        <h2 className={headerClass}>Upcoming</h2>
+        <p className={emptyClass}>Nothing on the calendar.</p>
       </div>
     );
   }
 
   return (
     <div className={cardClass}>
-      <h2 className={headerClass}>Upcoming Events</h2>
-      <ul className="space-y-2">
+      <h2 className={headerClass}>Upcoming</h2>
+      <ul>
         {upcoming.map((event, i) => (
-          <li key={i} className="flex items-start gap-3">
+          <li
+            key={i}
+            className="flex items-start gap-4 border-b border-chalk/15 py-3 last:border-b-0 last:pb-0"
+          >
             {event.date && (
-              <div className="flex-shrink-0 text-center min-w-[2.5rem]">
-                <div className="text-xs text-slate-400 dark:text-slate-500 uppercase">
+              <div className="min-w-[2.5rem] flex-shrink-0 text-center">
+                <div className="font-marginalia text-[0.625rem] uppercase tracking-[0.14em] text-chalk/50">
                   {event.date.toLocaleDateString("en-US", { month: "short" })}
                 </div>
-                <div className={`text-lg font-bold leading-tight ${accentText}`}>
+                <div
+                  className={`font-display text-xl font-black leading-tight tabular-nums ${accentText}`}
+                >
                   {event.date.getDate()}
                 </div>
               </div>
             )}
-            <div className="pt-0.5">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">
-                {event.title}
-              </p>
-            </div>
+            <p className="pt-0.5 font-plex text-[0.9rem] leading-snug text-chalk/85">
+              {event.title}
+            </p>
           </li>
         ))}
       </ul>

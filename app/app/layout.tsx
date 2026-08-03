@@ -59,24 +59,33 @@ export default async function Layout({
   console.log("Dynamic styles for org", user?.org_id, dynamicStyles);
 
   return (
-    <div>
-      <div className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-600 h-screen dark:bg-slate-800">
+    <div className="bg-manila font-plex text-chalk antialiased selection:bg-ditto selection:text-manila">
+      <div className="grid h-screen grid-cols-4 divide-x divide-chalk/20">
+        {/* Left rail: one fixed flex column, so the profile row sits on the
+            bottom with real margin instead of being pinned flush to it. */}
         <div className="h-screen">
-          <div className="fixed w-1/4 p-4">
-            <Tabs role={profile?.role ?? "student"} dynamicStyles={dynamicStyles} />
-            <div className="fixed bottom-0 py-4 flex items-center align-center space-x-4 justify-between w-1/4 p-4">
-              <div className="float-left">
-                {profile && (
-                  <ProfileMini user={profile} theme={dynamicStyles} />
-                )}
-              </div>
-              <div className="float-right pr-4">
+          <div className="fixed left-0 top-0 flex h-screen w-1/4 flex-col px-6 py-7">
+            <Link href="/app" className="mb-8 flex items-center gap-2.5 px-4">
+              <span className="h-3.5 w-3.5 bg-ditto" />
+              <span className="font-display text-lg font-black uppercase tracking-[-0.02em] text-chalk">
+                Board
+              </span>
+            </Link>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <Tabs
+                role={profile?.role ?? "student"}
+                dynamicStyles={dynamicStyles}
+              />
+            </div>
+            {/* Stacked, not side by side: the rail is ~360px and the two
+                never fit on one line without crushing the handle. */}
+            <div className="mt-8 space-y-5 border-t border-chalk/20 px-4 pt-6">
+              {profile && <ProfileMini user={profile} theme={dynamicStyles} />}
               <ComposeButton dynamicStyles={dynamicStyles} />
-              </div>
             </div>
           </div>
         </div>
-        <div className="overflow-y-scroll col-span-2">
+        <div className="col-span-2 overflow-y-scroll">
           <DynamicStyleProvider value={dynamicStyles}>
             <ProfileProvider value={profile}>
               {children}
@@ -84,8 +93,8 @@ export default async function Layout({
             </ProfileProvider>
           </DynamicStyleProvider>
         </div>
-        <div className="p-4">
-          <div className="fixed w-1/4 space-y-4 pr-4">
+        <div>
+          <div className="fixed w-1/4 space-y-4 px-6 py-7 pr-10">
             <RSSCalendar orgId={user?.org_id} />
           </div>
         </div>

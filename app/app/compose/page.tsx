@@ -47,12 +47,12 @@ export default function Create() {
       .replace(
         mentions,
         (match) =>
-          `<span class="${dynamicStyles.background} bg-opacity-50 dark:bg-opacity-10 ${dynamicStyles.text} rounded-md p-1">${match}</span>`
+          `<span class="${dynamicStyles.background} bg-opacity-15 ${dynamicStyles.text} px-1">${match}</span>`
       )
       .replace(
         hashtags,
         (match) =>
-          `<span class="${dynamicStyles.background} bg-opacity-50 ${dynamicStyles.text} rounded-md p-1">${match}</span>`
+          `<span class="${dynamicStyles.background} bg-opacity-15 ${dynamicStyles.text} px-1">${match}</span>`
       )
       .replace(
         images,
@@ -127,7 +127,10 @@ export default function Create() {
   const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    let finalContent = content;
+    // Upload first: handleFileSubmit resolves to the new media id (or
+    // undefined when there is no attachment) and that id is what gets
+    // appended to the post body.
+    const id = await handleFileSubmit(e);
 
     const formData = new FormData(formRef.current!);
     if (id) {
@@ -150,14 +153,14 @@ export default function Create() {
       }}
       ref={formRef}
     >
-      <div className="border-2 border-slate-100 dark:border-slate-600 rounded-md p-8">
+      <div className="m-6 border border-chalk/25 bg-manila-deep/40 p-8">
         <ProfileMini user={profile} theme={dynamicStyles} />
         <div className="p-4">
           <label className="flex w-full flex-col">
             <div
               contentEditable
               id="editableDiv"
-              className="flex-1 text-lg leading-loose rounded-md focus:outline-none resize-none dark:text-white"
+              className="flex-1 resize-none font-plex text-lg leading-loose text-chalk focus:outline-none"
               onInput={handleInput}
               ref={inputRef}
               onFocus={() => {
@@ -180,8 +183,8 @@ export default function Create() {
               disabled={content.length === 0 || posting}
               className={
                 content.length !== 0 && !posting
-                  ? `${dynamicStyles.background} rounded-full text-white px-3`
-                  : "bg-gray-300 rounded-full text-gray-500 px-3"
+                  ? `${dynamicStyles.background} px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-90`
+                  : "bg-chalk/20 px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/45"
               }
             >
               {posting ? "Posting..." : "Post"}

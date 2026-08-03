@@ -42,8 +42,8 @@ export default function LastRefreshed({
   }, []);
 
   return (
-    <div className="text-xs text-gray-500 dark:text-gray-400">
-      <h1>Last refreshed {lastRefreshed}.</h1>
+    <div className="font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/50">
+      <h1>Last refreshed {lastRefreshed}</h1>
     </div>
   );
 }

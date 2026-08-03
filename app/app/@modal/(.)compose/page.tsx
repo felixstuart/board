@@ -44,12 +44,12 @@ export default function ComposeModal() {
       .replace(
         mentions,
         (match) =>
-          `<span class="${dynamicStyles.background} bg-opacity-50 dark:bg-opacity-10 ${dynamicStyles.text} rounded-md p-1">${match}</span>`
+          `<span class="${dynamicStyles.background} bg-opacity-15 ${dynamicStyles.text} px-1">${match}</span>`
       )
       .replace(
         hashtags,
         (match) =>
-          `<span class="${dynamicStyles.background} bg-opacity-50 ${dynamicStyles.text} rounded-md p-1">${match}</span>`
+          `<span class="${dynamicStyles.background} bg-opacity-15 ${dynamicStyles.text} px-1">${match}</span>`
       );
   }, []);
 
@@ -143,15 +143,15 @@ export default function ComposeModal() {
   }
 
   return createPortal(
-    <div className="fixed inset-0 dark:bg-white dark:bg-opacity-20 bg-black bg-opacity-50 items-center justify-center z-50">
+    <div className="fixed inset-0 z-50 items-center justify-center bg-chalk/60">
       <dialog
         ref={dialogRef}
-        className="relative w-1/2 h-1/4 rounded-md border-2 border-slate-100 dark:border-slate-600 p-8 dark:bg-slate-800"
+        className="relative h-1/4 w-1/2 border border-chalk/30 bg-manila p-8 shadow-[8px_8px_0_0_rgba(34,48,42,0.2)]"
       >
         {/* "X" button in the top-right corner */}
         <button
           type="button"
-          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
+          className="absolute right-3 top-2 font-marginalia text-lg text-chalk/50 transition-colors hover:text-ditto"
           onClick={onDismiss}
         >
           ×
@@ -170,7 +170,7 @@ export default function ComposeModal() {
                 <div
                   contentEditable
                   id="editableDiv"
-                  className="flex-1 text-lg leading-loose rounded-md focus:outline-none resize-none dark:text-white"
+                  className="flex-1 resize-none font-plex text-lg leading-loose text-chalk focus:outline-none"
                   onInput={handleInput}
                   ref={inputRef}
                   onFocus={() => {
@@ -193,8 +193,8 @@ export default function ComposeModal() {
                 disabled={content.length === 0}
                 className={
                   content.length !== 0
-                    ? `${dynamicStyles.background} rounded-full text-white px-3`
-                    : "bg-gray-300 rounded-full text-gray-500 px-3"
+                    ? `${dynamicStyles.background} px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-90`
+                    : "bg-chalk/20 px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/45"
                 }
               >
                 Post

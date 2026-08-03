@@ -36,11 +36,11 @@ export default function ReducedPost({
   // split the post into an array of strings by spaces
   const postArr = post.postData.split(" ");
   return (
-    <div className="border-2 rounded-md dark:border-slate-800">
-      <div className="p-8">
+    <div className="border border-chalk/25 bg-manila-deep/40">
+      <div className="p-6">
         <ProfileMini user={profile} theme={theme} />
         <div className="space-y-4 pt-4">
-          <div className="text-slate-700 text-justify dark:text-white">
+          <div className="font-plex text-[1rem] leading-[1.55] text-chalk">
             {postArr.map((str: String, index: number) => {
               {
                 /* if the string starts with a #, it's a hashtag. We don't need to include special characters to simplofu*/
@@ -104,7 +104,7 @@ export default function ReducedPost({
                 return (
                   <div key={index}>
                     {imageError ? (
-                      <div className="p-2 bg-red-300/75 rounded-md">
+                      <div className="border-l-2 border-grade bg-grade/5 px-4 py-3">
                         <span className="flex items-center space-x-2">
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -112,7 +112,7 @@ export default function ReducedPost({
                             viewBox="0 0 24 24"
                             strokeWidth={1.5}
                             stroke="currentColor"
-                            className="size-4 text-red-600/50"
+                            className="size-4 text-grade"
                           >
                             <path
                               strokeLinecap="round"
@@ -121,15 +121,16 @@ export default function ReducedPost({
                             />
                           </svg>
 
-                          <h2 className="text-red-600/50 font-bold text-sm">
-                            This image couldn&apos;t be loaded.
+                          <h2 className="font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] text-grade">
+                            This image couldn&apos;t be loaded
                           </h2>
                         </span>
                       </div>
                     ) : (
                       <img
                         src={imageUrl}
-                        className="rounded-lg max-w-1/2 max-h-1/2"
+                        alt=""
+                        className="max-h-1/2 max-w-1/2 border border-chalk/25"
                         onError={handleError}
                       />
                     )}
@@ -141,13 +142,15 @@ export default function ReducedPost({
             })}
           </div>
 
-          <div className="flex flex-nowrap">
-            <div className="flex space-x-4 ">
+          <div className="flex flex-nowrap border-t border-chalk/15 pt-4">
+            <div className="flex items-center space-x-4">
               <LikeButton
                 initialLikedState={post.likedBy.some(liked)}
                 postId={post.id}
               />
-              <p className="text-slate-400">{dateStr}</p>
+              <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/50">
+                {dateStr}
+              </p>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import ReducedPost from "@/components/ReducedPost";
 import ProfileMini from "@/components/profilemini";
+import PageHeading from "@/components/PageHeading";
 import { DynamicStyle } from "@/dynamicstyleservice";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useContext } from "react";
@@ -50,71 +51,83 @@ export default function Page() {
 
   return (
     <main>
-      <div className="p-4">
-        <div className="pb-4">
-          <h1 className="text-4xl text-slate-800 font-bold dark:text-slate-50">
-            Search
-          </h1>
-        </div>
-
-        <div className="flex border-2 border-slate-400 rounded-full p-2 space-x-2">
-          <div>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="1.5"
-              stroke="currentColor"
-              className="size-6 text-slate-400"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-              />
-            </svg>
-          </div>
+      <PageHeading
+        eyebrow="§ Search"
+        title="Find it in the archive."
+        subtitle="Searches every post and profile in your school, and nowhere else."
+      />
+      <div className="px-6 py-6">
+        <div className="flex items-center space-x-3 border border-chalk/30 bg-manila px-4 py-3 transition-colors focus-within:border-ditto">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="1.5"
+            stroke="currentColor"
+            className="size-5 flex-shrink-0 text-chalk/45"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+            />
+          </svg>
           <input
             type="search"
-            placeholder="Let's find something"
+            placeholder="A name, a hashtag, a half-remembered phrase"
             onChange={(e) => handleSearch(e.target.value)}
             defaultValue={searchParams.get("query")?.toString()}
-            className="w-full h-full outline-none rounded-full px-2 dark:bg-slate-800 dark:text-white"
+            className="h-full w-full bg-transparent font-plex text-[0.95rem] text-chalk outline-none placeholder:text-chalk/35"
           />
         </div>
-        <br />
-        {loading &&
-          Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="animate-pulse bg-slate-100 dark:bg-slate-600 rounded-full w-full h-8 mb-2"
-            ></div>
-          ))}
+
+        {loading && (
+          <div className="mt-6 space-y-2">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-8 w-full animate-pulse bg-chalk/10"
+              ></div>
+            ))}
+          </div>
+        )}
+
         {searchTerm && !loading && (
-          <div>
-            <h2 className="text-2xl text-slate-800 font-semibold dark:text-slate-50">
-              Posts
-            </h2>
-            <div className="p-4 space-y-2">
-              {results?.posts?.map((post: any, index) => {
-                return (
-                  <ReducedPost
-                    key={index}
-                    profile={post.profile}
-                    post={post}
-                    theme={theme}
-                  />
-                );
-              })}
-            </div>
-            <h2 className="text-2xl text-slate-800 font-semibold dark:text-slate-50">
-              Profiles
-            </h2>
-            <div className="p-4 space-y-2">
-              {results?.profiles?.map((profile, index) => {
-                return <ProfileMini key={index} user={profile} theme={theme} />;
-              })}
-            </div>
+          <div className="mt-10 space-y-10">
+            <section>
+              <h2 className="border-b-2 border-chalk pb-3 font-marginalia text-[0.6875rem] uppercase tracking-[0.2em] text-chalk">
+                Posts
+              </h2>
+              <div className="space-y-3 pt-5">
+                {results?.posts?.map((post: any, index) => {
+                  return (
+                    <ReducedPost
+                      key={index}
+                      profile={post.profile}
+                      post={post}
+                      theme={theme}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+            <section>
+              <h2 className="border-b-2 border-chalk pb-3 font-marginalia text-[0.6875rem] uppercase tracking-[0.2em] text-chalk">
+                Profiles
+              </h2>
+              <div className="pt-2">
+                {results?.profiles?.map((profile, index) => {
+                  return (
+                    <div
+                      key={index}
+                      className="border-b border-chalk/15 py-3.5"
+                    >
+                      <ProfileMini user={profile} theme={theme} />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         )}
       </div>

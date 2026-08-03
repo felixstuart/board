@@ -1,6 +1,7 @@
 import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
 import { getFollowedPosts, getProfile, getGreeting } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
+import PageHeading from "@/components/PageHeading";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import Link from "next/link";
 
@@ -19,31 +20,35 @@ export default withPageAuthRequired(
       : null;
 
     return (
-      <main className="divide-y-2">
-        <div className="p-4">
-          <h1 className="text-4xl text-slate-800 font-bold dark:text-slate-50">
-            Good {getGreeting()}, <br /> {user?.nickname}.
-          </h1>
-        </div>
-        <div className="p-4 space-y-2">
+      <main>
+        <PageHeading
+          eyebrow="§ Your feed"
+          title={
+            <>
+              Good {getGreeting()}, <br /> {user?.nickname}.
+            </>
+          }
+        />
+        <div className="space-y-3 px-6 py-6">
           {posts === null ? (
-            <div className="py-16 flex flex-col items-center text-center space-y-4">
-              <p className="text-slate-500 dark:text-slate-400 text-lg font-medium">
-                You&apos;re not following anyone yet.
+            <div className="max-w-md py-16">
+              <p className="font-display text-xl font-bold text-chalk">
+                You aren&apos;t following anyone yet.
               </p>
-              <p className="text-slate-400 dark:text-slate-500 text-sm">
-                Follow people to see their posts here.
+              <p className="measure mt-3 font-plex text-[0.95rem] leading-[1.55] text-chalk/65">
+                Your timeline is exactly the people you pick. Start with the
+                teachers whose deadlines you keep missing.
               </p>
               <Link
                 href="/app/explore"
-                className={`px-5 py-2 rounded-full text-white text-sm font-semibold ${dynamicStyles.background ?? "bg-indigo-500"} hover:opacity-90 transition-opacity`}
+                className={`mt-6 inline-block px-6 py-3 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-90 ${dynamicStyles.background ?? "bg-indigo-500"}`}
               >
-                Explore the community →
+                Find people to follow
               </Link>
             </div>
           ) : posts.length === 0 ? (
-            <p className="text-slate-400 text-sm py-8 text-center">
-              No posts from people you follow yet.
+            <p className="py-12 font-plex text-[0.95rem] text-chalk/55">
+              Nothing yet from the people you follow.
             </p>
           ) : (
             posts.filter((post) => post.profile).map((post) => (
