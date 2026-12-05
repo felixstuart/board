@@ -1,14 +1,14 @@
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
-import { getSession, withApiAuthRequired } from "@auth0/nextjs-auth0";
+import { getSession, withApiAuth } from "@/lib/session";
 import { NextRequest, NextResponse } from "next/server";
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 
-export const GET = withApiAuthRequired(async function GET(
+export const GET = withApiAuth(async function GET(
   request: NextRequest,
-  context: { params?: Record<string, string | string[]> }
+  context: { params: Promise<{ id: string }> }
 ) {
-  const { params } = context;
+  const params = await context.params;
   if (!params || typeof params.id !== "string") {
     return NextResponse.json({ error: "Invalid media ID" }, { status: 400 });
   }

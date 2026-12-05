@@ -6,10 +6,15 @@ import { Profile } from "@prisma/client";
 import ReducedPostWrapper from "./ReducedPostWrapper";
 import ClientModal from "./ClientModal";
 
-export default function PostModal({ params }: { params: { postid: string } }) {
+export default async function PostModal({
+  params,
+}: {
+  params: Promise<{ postid: string }>;
+}) {
+  const resolvedParams = await params;
   return (
     <ClientModal>
-      <ReducedPostWrapper params={params} />
+      <ReducedPostWrapper params={resolvedParams} />
     </ClientModal>
   );
 }

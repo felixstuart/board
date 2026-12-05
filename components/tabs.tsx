@@ -32,7 +32,7 @@ export const Tabs = ({
   const base =
     "flex flex-nowrap items-center gap-3 px-4 py-3 font-marginalia text-[0.75rem] uppercase tracking-[0.16em] transition-colors";
   const tabStyles = {
-    inactive: `${base} text-chalk/65 hover:bg-chalk/5 hover:text-chalk`,
+    inactive: `${base} text-chalk/80 hover:bg-chalk/5 hover:text-chalk`,
     // The organization's own brand colour marks the current section.
     active: `${base} text-white ${dynamicStyles.background}`,
   };
@@ -68,9 +68,6 @@ export const Tabs = ({
               onClick={() => setActive(item.index)}
               href={item.href}
             >
-              <span className="tabular-nums opacity-45">
-                {String(item.index + 1).padStart(2, "0")}
-              </span>
               {item.label}
             </Link>
           </li>

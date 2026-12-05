@@ -1,5 +1,5 @@
 import { Tabs } from "@/components/tabs";
-import { getSession } from "@auth0/nextjs-auth0";
+import { DEMO_MODE, getSession } from "@/lib/session";
 import { getProfile, prisma } from "@/utils";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import ProfileMini from "@/components/profilemini";
@@ -11,6 +11,7 @@ import ProfileProvider from "@/app/profilecontext";
 import Link from "next/link";
 import ComposeButton from "@/components/ComposeButton";
 import RSSCalendar from "@/components/RSSCalendar";
+import DemoBar from "@/components/DemoBar";
 
 export default async function Layout({
   children,
@@ -39,7 +40,7 @@ export default async function Layout({
   }
 
   // Auto-create profile on first login if user is in an org but has no profile yet
-  let profile = await getProfile(user?.sub);
+  let profile = user?.sub ? await getProfile(user.sub) : null;
   console.log("Creating profile for user", user?.sub, "org", user?.org_id);
 
   if (!profile && user?.org_id && user?.sub) {
@@ -64,7 +65,9 @@ export default async function Layout({
         {/* Left rail: one fixed flex column, so the profile row sits on the
             bottom with real margin instead of being pinned flush to it. */}
         <div className="h-screen">
-          <div className="fixed left-0 top-0 flex h-screen w-1/4 flex-col px-6 py-7">
+          <div
+            className={`fixed left-0 top-0 flex h-screen w-1/4 flex-col px-6 pt-7 ${DEMO_MODE ? "pb-24" : "pb-7"}`}
+          >
             <Link href="/app" className="mb-8 flex items-center gap-2.5 px-4">
               <span className="h-3.5 w-3.5 bg-ditto" />
               <span className="font-display text-lg font-black uppercase tracking-[-0.02em] text-chalk">
@@ -90,6 +93,8 @@ export default async function Layout({
             <ProfileProvider value={profile}>
               {children}
               {modal}
+              {/* Keep the last thing on the page (e.g. Save) clear of the demo bar. */}
+              {DEMO_MODE && <div className="h-24" aria-hidden />}
             </ProfileProvider>
           </DynamicStyleProvider>
         </div>
@@ -99,6 +104,7 @@ export default async function Layout({
           </div>
         </div>
       </div>
+      <DemoBar role={profile?.role} />
     </div>
   );
 }

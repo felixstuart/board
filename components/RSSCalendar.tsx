@@ -93,8 +93,8 @@ function parseICalDate(s: string): Date | null {
 
 const cardClass = "border border-chalk/25 bg-manila-deep/50 p-5 space-y-4";
 const headerClass =
-  "font-marginalia text-[0.6875rem] uppercase tracking-[0.2em] text-chalk/60 border-b border-chalk/20 pb-3";
-const emptyClass = "font-plex text-[0.9rem] text-chalk/50";
+  "font-marginalia text-[0.6875rem] uppercase tracking-[0.2em] text-chalk/75 border-b border-chalk/20 pb-3";
+const emptyClass = "font-plex text-[0.9rem] text-chalk/70";
 
 export default async function RSSCalendar({ orgId }: { orgId?: string }) {
   if (!orgId) return null;
@@ -146,7 +146,7 @@ export default async function RSSCalendar({ orgId }: { orgId?: string }) {
           >
             {event.date && (
               <div className="min-w-[2.5rem] flex-shrink-0 text-center">
-                <div className="font-marginalia text-[0.625rem] uppercase tracking-[0.14em] text-chalk/50">
+                <div className="font-marginalia text-[0.625rem] uppercase tracking-[0.14em] text-chalk/70">
                   {event.date.toLocaleDateString("en-US", { month: "short" })}
                 </div>
                 <div

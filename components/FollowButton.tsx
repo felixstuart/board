@@ -28,7 +28,7 @@ export default function FollowButton({
       disabled={pending}
       className={`border px-3.5 py-1.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] transition-colors ${
         following
-          ? "border-chalk/30 text-chalk/60 hover:border-grade hover:text-grade"
+          ? "border-chalk/30 text-chalk/75 hover:border-grade hover:text-grade"
           : `${theme?.background ?? "bg-indigo-500"} border-transparent text-white hover:opacity-90`
       } disabled:opacity-50`}
     >

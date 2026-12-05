@@ -1,8 +1,12 @@
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { PrismaClient } from "@prisma/client";
 import { ModelArg } from "@prisma/client/runtime/library";
 
-export const prisma = new PrismaClient();
+// Reuse one client across dev hot reloads; otherwise every reload opens a new
+// connection pool and Postgres eventually refuses connections.
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 import { cache } from "react";
 

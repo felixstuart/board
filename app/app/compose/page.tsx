@@ -184,7 +184,7 @@ export default function Create() {
               className={
                 content.length !== 0 && !posting
                   ? `${dynamicStyles.background} px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-90`
-                  : "bg-chalk/20 px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/45"
+                  : "bg-chalk/20 px-6 py-2.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/65"
               }
             >
               {posting ? "Posting..." : "Post"}

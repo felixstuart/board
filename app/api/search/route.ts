@@ -1,9 +1,9 @@
 "use server";
 import { NextResponse, type NextRequest } from "next/server";
-import { withApiAuthRequired, getSession } from "@auth0/nextjs-auth0";
+import { withApiAuth, getSession } from "@/lib/session";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
-export const GET = withApiAuthRequired(async function GET(
+export const GET = withApiAuth(async function GET(
   request: NextRequest
 ) {
   const searchParams = request.nextUrl.searchParams;

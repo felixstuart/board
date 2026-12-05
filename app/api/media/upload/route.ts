@@ -1,10 +1,13 @@
 import { prisma as defaultPrisma, prisma } from "@/utils";
-import { getSession } from "@auth0/nextjs-auth0";
+import { DEMO_MODE, getSession } from "@/lib/session";
 import { NextRequest, NextResponse } from "next/server";
 import { S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 
 export async function POST(request: NextRequest) {
+  if (DEMO_MODE) {
+    return NextResponse.json({ error: "Uploads are disabled in the demo" }, { status: 403 });
+  }
   try {
     const { filename, contentType } = await request.json();
     console.log("Received:", { filename, contentType });

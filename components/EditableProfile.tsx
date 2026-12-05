@@ -172,11 +172,12 @@ export default function EditableProfile({
         </div>
 
         {/* Name / handle / actions */}
-        <div className="flex items-start justify-between mt-2">
-          <div>
+        <div className="mt-2 flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
             {editing ? (
               <input
-                className="border-b border-chalk/30 bg-transparent font-display text-4xl font-black tracking-[-0.03em] text-chalk focus:border-ditto focus:outline-none"
+                aria-label="Display name"
+                className="w-full min-w-0 border-b border-chalk/30 bg-transparent font-display text-4xl font-black tracking-[-0.03em] text-chalk focus:border-ditto focus:outline-none"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
@@ -188,14 +189,14 @@ export default function EditableProfile({
                 {username}
               </h1>
             )}
-            <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/50">{profile.role}</p>
+            <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/70">{profile.role}</p>
             <p className={`font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] ${theme?.text ?? "text-indigo-600"}`}>
               @{profile.handle}
             </p>
           </div>
 
           {isMe && (
-            <div className="flex space-x-2">
+            <div className="flex flex-shrink-0 space-x-2">
               {editing ? (
                 <>
                   <button
@@ -218,8 +219,7 @@ export default function EditableProfile({
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="p-1.5 text-chalk/45 transition-colors hover:text-ditto"
-                  title="Edit profile"
+                  className="flex items-center gap-2 border border-chalk/30 px-3 py-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] text-chalk/80 transition-colors hover:border-ditto hover:text-ditto"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -227,7 +227,7 @@ export default function EditableProfile({
                     viewBox="0 0 24 24"
                     strokeWidth={1.5}
                     stroke="currentColor"
-                    className="size-5"
+                    className="size-4"
                   >
                     <path
                       strokeLinecap="round"
@@ -235,6 +235,7 @@ export default function EditableProfile({
                       d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
                     />
                   </svg>
+                  Edit profile
                 </button>
               )}
             </div>

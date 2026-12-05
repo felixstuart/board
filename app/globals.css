@@ -11,6 +11,10 @@
     --chalk: #22302a;
     --ditto: #453a8b;
     --ditto-tint: #a79be0;
+    /* The accent as RGB channels, so Tailwind opacity modifiers work and the
+       landing page's colour picker can swap it at runtime. */
+    --ditto-rgb: 69 58 139;
+    --ditto-tint-rgb: 167 155 224;
     --grade: #de4b26;
   }
 
@@ -24,41 +28,6 @@
   /* Body copy sits on a deliberate 64ch measure. */
   .measure {
     max-width: 64ch;
-  }
-
-  /* Hero notice card: pushed past the right edge of the viewport at every
-     width, so the bleed is a constant 4rem regardless of gutter size.
-     The 2.5rem term is the container's own right padding. */
-  .hero-pin {
-    transform: rotate(-1.15deg);
-  }
-
-  @media (min-width: 1024px) {
-    .hero-pin {
-      transform: translateX(
-          clamp(0px, calc((100vw - 1240px) / 2 + 2.5rem + 4rem), 280px)
-        )
-        rotate(-1.15deg);
-    }
-  }
-
-  /* Struck-out subject line. Scales from the left, no bounce. */
-  .strike-rule {
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-
-  .strike-rule[data-struck="true"] {
-    transform: scaleX(1);
-  }
-
-  .strike-row {
-    transition: opacity 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-
-  .strike-row[data-struck="true"] {
-    opacity: 0.34;
   }
 
   .resolve-card {
@@ -80,9 +49,39 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strike-rule,
-  .strike-row,
   .resolve-card {
     transition-duration: 1ms !important;
   }
 }
+
+/* Hero feed: two rows of sample posts drifting in opposite directions. */
+@layer components {
+  .feed-track {
+    animation: feed-scroll 60s linear infinite;
+  }
+  .feed-track-reverse {
+    animation-direction: reverse;
+    animation-duration: 70s;
+  }
+  .feed-mask:hover .feed-track {
+    animation-play-state: paused;
+  }
+  .feed-mask {
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+  /* Beside the headline the rows end at the window edge, so only the side
+     facing the text fades. */
+  @media (min-width: 1024px) {
+    .feed-mask {
+      mask-image: linear-gradient(to right, transparent, black 10%);
+    }
+  }
+  @keyframes feed-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - 0.5rem)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feed-track { animation: none; }
+  }
+}
+

@@ -1,5 +1,5 @@
 "use server";
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
 /// Like or unlike a post as the signed-in user. The liker and organization come

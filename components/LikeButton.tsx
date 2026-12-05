@@ -80,7 +80,7 @@ export default function LikeButton({
             viewBox="0 0 24 24"
             strokeWidth={1.5}
             stroke="currentColor"
-            className="size-6 text-chalk/40"
+            className="size-6 text-chalk/65"
           >
             <path
               strokeLinecap="round"

@@ -31,7 +31,7 @@ export default function ClientModal({
         <button
           type="button"
           aria-label="Close"
-          className="absolute right-3 top-2 font-marginalia text-lg text-chalk/50 transition-colors hover:text-ditto"
+          className="absolute right-3 top-2 font-marginalia text-lg text-chalk/70 transition-colors hover:text-ditto"
           onClick={onDismiss}
         >
           ×

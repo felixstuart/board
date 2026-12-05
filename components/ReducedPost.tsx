@@ -4,7 +4,8 @@ import ProfileMini from "./profilemini";
 import { Post, Profile } from "@prisma/client";
 import { DynamicStyle } from "@/dynamicstyleservice";
 import LikeButton from "./LikeButton";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { ProfileContext } from "@/app/profilecontext";
 import Image from "next/image";
 
 export default function ReducedPost({
@@ -32,13 +33,21 @@ export default function ReducedPost({
   const handleError = () => {
     setImageError(true);
   };
-  const liked = (profile: Profile) => profile.id === post.userId;
+  // A post is "liked" when the person viewing it is among its likers.
+  const viewer = useContext(ProfileContext);
+  const viewerId = currentUserId ?? viewer?.id;
+  const liked = (liker: Profile) => liker.id === viewerId;
   // split the post into an array of strings by spaces
   const postArr = post.postData.split(" ");
   return (
     <div className="border border-chalk/25 bg-manila-deep/40">
       <div className="p-6">
-        <ProfileMini user={profile} theme={theme} />
+        <ProfileMini
+          user={profile}
+          theme={theme}
+          currentUserId={viewerId}
+          isFollowing={isFollowing}
+        />
         <div className="space-y-4 pt-4">
           <div className="font-plex text-[1rem] leading-[1.55] text-chalk">
             {postArr.map((str: String, index: number) => {
@@ -148,7 +157,7 @@ export default function ReducedPost({
                 initialLikedState={post.likedBy.some(liked)}
                 postId={post.id}
               />
-              <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/50">
+              <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/70">
                 {dateStr}
               </p>
             </div>

@@ -31,7 +31,7 @@ export default function Refresh({
           viewBox="0 0 24 24"
           strokeWidth={1.5}
           stroke="currentColor"
-          className="size-4 text-chalk/50"
+          className="size-4 text-chalk/70"
           animate={controls}
           initial={{ rotate: 0 }}
         >
