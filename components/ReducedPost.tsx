@@ -1,4 +1,6 @@
 "use client";
+
+import { LocalDate } from "@/components/LocalDate";
 import Link from "next/link";
 import ProfileMini from "./profilemini";
 import { Post, Profile } from "@prisma/client";
@@ -21,12 +23,6 @@ export default function ReducedPost({
   currentUserId?: string;
   isFollowing?: boolean;
 }): React.ReactElement {
-  const date = new Date(post?.createdAt);
-  const dateStr = date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 
   const [imageError, setImageError] = useState(false);
 
@@ -158,7 +154,7 @@ export default function ReducedPost({
                 postId={post.id}
               />
               <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/70">
-                {dateStr}
+                <LocalDate value={post?.createdAt} />
               </p>
             </div>
           </div>
