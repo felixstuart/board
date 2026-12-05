@@ -4,24 +4,25 @@ import {
   createContext,
 } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
-import { getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
+import { getSession, withPageAuth } from "@/lib/session";
 import { generateDynamicStyles, getDynamicStyle } from "@/dynamicstyleservice";
 
 export default async function Page({
   params,
 }: {
-  params: { handle: string; postId: string };
+  params: Promise<{ handle: string; postId: string }>;
 }) {
+  const { postId } = await params;
   const session = await getSession();
   const user = session!.user;
-  const prisma = withOrganization(defaultPrisma, user.orgId);
+  const prisma = withOrganization(defaultPrisma, user.org_id);
 
   const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
   const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);
 
   const post = await prisma!.post.findFirst({
     where: {
-      id: params.postId,
+      id: postId,
     },
     include: {
       profile: true,

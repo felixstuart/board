@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma, withOrganization } from "@/utils";
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 
 export async function toggleFollow(leaderId: string) {

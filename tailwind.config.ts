@@ -49,8 +49,8 @@ const config: Config = {
         manila: "#EFE6D3",
         "manila-deep": "#E4D9C1",
         chalk: "#22302A",
-        ditto: "#453A8B",
-        "ditto-tint": "#A79BE0",
+        ditto: "rgb(var(--ditto-rgb) / <alpha-value>)",
+        "ditto-tint": "rgb(var(--ditto-tint-rgb) / <alpha-value>)",
         grade: "#DE4B26",
       },
       fontFamily: {

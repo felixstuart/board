@@ -1,4 +1,4 @@
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { prisma, withOrganization } from "@/utils";
 import { containsProfanity } from "@/lib/profanityList";
@@ -8,10 +8,12 @@ import PageHeading from "@/components/PageHeading";
 
 function StatusIndicator({ flagged, total }: { flagged: number; total: number }) {
   const pct = total === 0 ? 0 : flagged / total;
-  let color: "green" | "amber" | "red" = "green";
-  let label = "All clear";
-  if (pct > 0.1) { color = "red"; label = "Action required"; }
-  else if (pct > 0) { color = "amber"; label = "Needs attention"; }
+  const color: "green" | "amber" | "red" =
+    pct > 0.1 ? "red" : pct > 0 ? "amber" : "green";
+  const label =
+    flagged === 0
+      ? "No flagged posts"
+      : `${flagged} of ${total} post${total !== 1 ? "s" : ""} flagged`;
 
   // Chalk for calm, grading orange for anything that wants a teacher's eye.
   const dotClass = color === "green" ? "bg-chalk/45" : "bg-grade";
@@ -25,12 +27,7 @@ function StatusIndicator({ flagged, total }: { flagged: number; total: number })
       className={`inline-flex items-center gap-2.5 border px-4 py-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.16em] ${textClass}`}
     >
       <span className={`h-2 w-2 flex-shrink-0 ${dotClass}`} />
-      {label}
-      {total > 0 && (
-        <span className="tabular-nums opacity-70">
-          — {flagged} of {total} post{total !== 1 ? "s" : ""} flagged
-        </span>
-      )}
+      <span className="tabular-nums">{label}</span>
     </div>
   );
 }
@@ -45,7 +42,7 @@ export default async function ModeratePage() {
   if (!profile || (profile.role !== "admin" && profile.role !== "teacher")) {
     return (
       <main className="px-6 py-10">
-        <p className="font-plex text-[0.95rem] text-chalk/65">
+        <p className="font-plex text-[0.95rem] text-chalk/80">
           Moderation is for teachers and admins. Your account is neither.
         </p>
       </main>
@@ -67,16 +64,14 @@ export default async function ModeratePage() {
   return (
     <main>
       <PageHeading
-        eyebrow="§ Moderation"
-        title="Every post, newest first."
-        subtitle="Board flags posts against the profanity list. It does not delete anything on its own — that call is yours."
+        title="Moderation"
       />
       <div className="px-6 py-6">
         <StatusIndicator flagged={flaggedPosts.length} total={posts.length} />
       </div>
 
       {posts.length === 0 && (
-        <p className="px-6 pb-10 font-plex text-[0.95rem] text-chalk/55">
+        <p className="px-6 pb-10 font-plex text-[0.95rem] text-chalk/70">
           No posts yet.
         </p>
       )}
@@ -119,7 +114,7 @@ export default async function ModeratePage() {
                   <p className="break-words font-plex text-[0.95rem] leading-[1.55] text-chalk/85">
                     {post.postData}
                   </p>
-                  <p className="mt-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/45">
+                  <p className="mt-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/65">
                     {new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 </div>
@@ -131,7 +126,7 @@ export default async function ModeratePage() {
                 >
                   <button
                     type="submit"
-                    className="flex-shrink-0 border border-chalk/30 px-3.5 py-1.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/65 transition-colors hover:border-grade hover:text-grade"
+                    className="flex-shrink-0 border border-chalk/30 px-3.5 py-1.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/80 transition-colors hover:border-grade hover:text-grade"
                   >
                     Delete
                   </button>

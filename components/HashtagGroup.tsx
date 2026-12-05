@@ -5,7 +5,7 @@ interface HashtagGroupProps {
   hashtags: string[];
 }
 
-export function HashtagGroup({ hashtags }: HashtagGroupProps): JSX.Element {
+export function HashtagGroup({ hashtags }: HashtagGroupProps): React.JSX.Element {
   return (
     <div className="flex flex-wrap gap-1 items-center">
       {hashtags.map((hashtag) => (

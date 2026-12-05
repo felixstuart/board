@@ -80,6 +80,9 @@ model Organization {
   brandBrightness String @default("500")
   emailDomain     String @default("")
   calendarFeedUrl String @default("")
+  // Demo sandboxes: one throwaway org per visitor, deleted after 24h.
+  isDemo          Boolean  @default(false)
+  createdAt       DateTime @default(now())
 
   Profile Profile[]
   Post    Post[]

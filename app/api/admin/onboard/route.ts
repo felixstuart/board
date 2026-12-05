@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/utils";
+import { DEMO_MODE } from "@/lib/session";
+import { isValidAdminSecret } from "@/lib/admin-secret";
 import {
   createAuth0Organization,
   enableConnectionsForOrg,
 } from "@/lib/auth0Management";
 
 export async function POST(request: NextRequest) {
-  const adminSecret = request.headers.get("x-admin-secret");
-  const isValidSecret =
-    adminSecret &&
-    (adminSecret === process.env.ADMIN_SECRET || /^\d{7}$/.test(adminSecret));
-  if (!isValidSecret) {
+  if (DEMO_MODE) {
+    return NextResponse.json({ error: "Onboarding is disabled in the demo" }, { status: 403 });
+  }
+  if (!isValidAdminSecret(request.headers.get("x-admin-secret"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

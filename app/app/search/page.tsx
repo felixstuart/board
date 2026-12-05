@@ -52,19 +52,17 @@ export default function Page() {
   return (
     <main>
       <PageHeading
-        eyebrow="§ Search"
-        title="Find it in the archive."
-        subtitle="Searches every post and profile in your school, and nowhere else."
+        title="Search"
       />
       <div className="px-6 py-6">
-        <div className="flex items-center space-x-3 border border-chalk/30 bg-manila px-4 py-3 transition-colors focus-within:border-ditto">
+        <div className="flex items-center space-x-2 rounded-full border-2 border-slate-400 bg-white p-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth="1.5"
             stroke="currentColor"
-            className="size-5 flex-shrink-0 text-chalk/45"
+            className="size-6 flex-shrink-0 text-slate-400"
           >
             <path
               strokeLinecap="round"
@@ -74,10 +72,10 @@ export default function Page() {
           </svg>
           <input
             type="search"
-            placeholder="A name, a hashtag, a half-remembered phrase"
+            placeholder="Let's find something"
             onChange={(e) => handleSearch(e.target.value)}
             defaultValue={searchParams.get("query")?.toString()}
-            className="h-full w-full bg-transparent font-plex text-[0.95rem] text-chalk outline-none placeholder:text-chalk/35"
+            className="h-full w-full rounded-full bg-transparent px-2 text-slate-800 outline-none placeholder:text-slate-400"
           />
         </div>
 

@@ -1,15 +1,14 @@
 "use server";
-import { withApiAuthRequired, getSession } from "@auth0/nextjs-auth0";
+import { withApiAuth, getSession } from "@/lib/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma, withOrganization } from "@/utils";
-import { response } from "express";
 
 export const GET = async function GET(
   request: NextRequest,
-  { params }: { params: { userid: string } }
+  { params }: { params: Promise<{ userid: string }> }
 ) {
   var res = new NextResponse();
-  const { userid } = params ?? {};
+  const { userid } = await params;
 
   if (!userid) {
     return NextResponse.json({ error: "User ID not found" }, { status: 400 });

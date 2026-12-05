@@ -1,11 +1,11 @@
-import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
+import { withPageAuth, getSession } from "@/lib/session";
 import { getFollowedPosts, getProfile, getGreeting } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import PageHeading from "@/components/PageHeading";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import Link from "next/link";
 
-export default withPageAuthRequired(
+export default withPageAuth(
   async function HomePage() {
     const session = await getSession();
     const user = session!.user;
@@ -22,7 +22,6 @@ export default withPageAuthRequired(
     return (
       <main>
         <PageHeading
-          eyebrow="§ Your feed"
           title={
             <>
               Good {getGreeting()}, <br /> {user?.nickname}.
@@ -35,7 +34,7 @@ export default withPageAuthRequired(
               <p className="font-display text-xl font-bold text-chalk">
                 You aren&apos;t following anyone yet.
               </p>
-              <p className="measure mt-3 font-plex text-[0.95rem] leading-[1.55] text-chalk/65">
+              <p className="measure mt-3 font-plex text-[0.95rem] leading-[1.55] text-chalk/80">
                 Your timeline is exactly the people you pick. Start with the
                 teachers whose deadlines you keep missing.
               </p>
@@ -47,7 +46,7 @@ export default withPageAuthRequired(
               </Link>
             </div>
           ) : posts.length === 0 ? (
-            <p className="py-12 font-plex text-[0.95rem] text-chalk/55">
+            <p className="py-12 font-plex text-[0.95rem] text-chalk/70">
               Nothing yet from the people you follow.
             </p>
           ) : (
@@ -57,6 +56,7 @@ export default withPageAuthRequired(
                 profile={post.profile!}
                 post={post}
                 theme={dynamicStyles}
+                isFollowing
               />
             ))
           )}

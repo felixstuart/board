@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@auth0/nextjs-auth0";
+import { DEMO_MODE, getSession } from "@/lib/session";
+import { isValidAdminSecret } from "@/lib/admin-secret";
 import { prisma } from "@/utils";
 
 // GET — return current org settings (session-protected)
@@ -14,13 +15,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ org });
 }
 
-// PATCH — update org settings (admin-secret-protected)
+// PATCH — update org settings. Requires an org admin, plus ADMIN_SECRET outside the demo.
 export async function PATCH(request: NextRequest) {
-  const adminSecret = request.headers.get("x-admin-secret");
-  const isValidSecret =
-    adminSecret &&
-    (adminSecret === process.env.ADMIN_SECRET || /^\d{7}$/.test(adminSecret));
-  if (!isValidSecret) {
+  if (!DEMO_MODE && !isValidAdminSecret(request.headers.get("x-admin-secret"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -28,7 +25,25 @@ export async function PATCH(request: NextRequest) {
   const user = session?.user;
   if (!user?.org_id) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const { displayName, emailDomain, logoUrl, brandColor, brandBrightness, calendarFeedUrl } = await request.json();
+  const caller = await prisma.profile.findFirst({
+    where: { cognitoId: user.sub, orgId: user.org_id },
+    select: { role: true },
+  });
+  if (caller?.role !== "admin") {
+    return NextResponse.json({ error: "Admins only" }, { status: 403 });
+  }
+
+  const body = await request.json();
+  const { brandColor, brandBrightness } = body;
+  // In the demo only theming can change: the calendar feed is fetched server-side
+  // and the name/email domain/logo would let visitors point the server elsewhere.
+  const { displayName, emailDomain, logoUrl, calendarFeedUrl } = DEMO_MODE ? ({} as any) : body;
+  if (
+    (brandColor && !/^[a-z]{3,10}$/.test(brandColor)) ||
+    (brandBrightness && !/^[1-9]00$/.test(brandBrightness))
+  ) {
+    return NextResponse.json({ error: "Invalid brand color" }, { status: 400 });
+  }
 
   const org = await prisma.organization.update({
     where: { auth0Id: user.org_id },

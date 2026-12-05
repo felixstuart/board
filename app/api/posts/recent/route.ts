@@ -1,9 +1,9 @@
 // app/api/protected/route.js
 import { getRecentPosts } from "@/utils";
-import { withApiAuthRequired, getSession } from "@auth0/nextjs-auth0";
+import { withApiAuth, getSession } from "@/lib/session";
 import { NextResponse } from "next/server";
 
-export const GET = withApiAuthRequired(async function myApiRoute(req) {
+export const GET = withApiAuth(async function myApiRoute(req) {
   const res = new NextResponse();
   const session = await getSession(req, res);
   const user = session?.user;

@@ -1,6 +1,6 @@
 "use server";
 
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { prisma } from "@/utils";
 import { revalidatePath } from "next/cache";
 

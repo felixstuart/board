@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma, withOrganization } from "@/utils";
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 
 export async function deletePost(postId: string) {
@@ -20,6 +20,11 @@ export async function deletePost(postId: string) {
     throw new Error("Unauthorized");
   }
 
-  await orgPrisma.post.delete({ where: { id: postId } });
+  // Replies have no ON DELETE CASCADE, so remove them in the same transaction.
+  const orgId = user.org_id as string;
+  await prisma.$transaction([
+    prisma.reply.deleteMany({ where: { post_id: postId, orgId } }),
+    prisma.post.delete({ where: { id: postId, orgId } }),
+  ]);
   revalidatePath("/app/moderate");
 }

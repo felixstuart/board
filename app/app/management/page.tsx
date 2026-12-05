@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import PageHeading from "@/components/PageHeading";
 
+const IS_DEMO = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 const TAILWIND_COLORS = [
   "red", "orange", "amber", "green", "teal", "sky", "blue", "indigo", "violet", "purple", "pink",
 ];
@@ -21,9 +23,9 @@ const COLOR_HEX: Record<string, Record<string, string>> = {
 };
 
 const inputCls =
-  "w-full border border-chalk/30 bg-manila px-4 py-3 font-plex text-[0.95rem] text-chalk placeholder:text-chalk/35 transition-colors focus:border-ditto focus:outline-none focus:ring-1 focus:ring-ditto";
+  "w-full border border-chalk/30 bg-manila px-4 py-3 font-plex text-[0.95rem] text-chalk placeholder:text-chalk/60 transition-colors focus:border-ditto focus:outline-none focus:ring-1 focus:ring-ditto";
 const labelCls =
-  "block font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/65 mb-2.5";
+  "block font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/80 mb-2.5";
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -94,9 +96,8 @@ export default function SettingsPage() {
   return (
     <main>
       <PageHeading
-        eyebrow="§ Settings"
-        title="How your school looks."
-        subtitle="The colour here is applied everywhere inside your tenant — buttons, links, hashtags, the active tab. Nobody at another school sees any of it."
+        title="Organization Settings"
+        subtitle="Update your school's profile and appearance."
       />
 
       <div className="max-w-xl px-6 py-8">
@@ -124,7 +125,7 @@ export default function SettingsPage() {
           <div>
             <label className={labelCls}>Email domain</label>
             <div className="flex items-stretch border border-chalk/30 bg-manila transition-colors focus-within:border-ditto focus-within:ring-1 focus-within:ring-ditto">
-              <span className="flex items-center border-r border-chalk/25 bg-chalk/5 px-4 font-marginalia text-[0.85rem] text-chalk/55">@</span>
+              <span className="flex items-center border-r border-chalk/25 bg-chalk/5 px-4 font-marginalia text-[0.85rem] text-chalk/70">@</span>
               <input className="flex-1 bg-transparent px-4 py-3 font-plex text-[0.95rem] text-chalk focus:outline-none" value={emailDomain} onChange={(e) => setEmailDomain(e.target.value.toLowerCase())} />
             </div>
           </div>
@@ -144,13 +145,13 @@ export default function SettingsPage() {
             <div className="mb-5 flex gap-2">
               {TAILWIND_BRIGHTNESSES.map((b) => (
                 <button key={b} type="button" aria-pressed={brandBrightness === b} onClick={() => setBrandBrightness(b)}
-                  className={`border px-3 py-1.5 font-marginalia text-[0.6875rem] tabular-nums transition-colors ${brandBrightness === b ? "border-chalk bg-chalk text-manila" : "border-chalk/25 text-chalk/55 hover:border-chalk/50"}`}>
+                  className={`border px-3 py-1.5 font-marginalia text-[0.6875rem] tabular-nums transition-colors ${brandBrightness === b ? "border-chalk bg-chalk text-manila" : "border-chalk/25 text-chalk/70 hover:border-chalk/50"}`}>
                   {b}
                 </button>
               ))}
             </div>
             <div className="border border-chalk/25 bg-manila p-5">
-              <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/55">
+              <p className="font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk/70">
                 Specimen — {brandColor}-{brandBrightness}
               </p>
               <p className="mt-4 font-plex text-[0.95rem] leading-[1.55] text-chalk">
@@ -166,12 +167,15 @@ export default function SettingsPage() {
             <label className={labelCls}>School calendar RSS / iCal URL</label>
             <input className={inputCls} placeholder="https://calendar.google.com/calendar/ical/..." value={calendarFeedUrl} onChange={(e) => setCalendarFeedUrl(e.target.value)} />
           </div>
-          <div>
-            <label className={labelCls}>Admin secret</label>
-            <input type="password" className={inputCls} placeholder="ADMIN_SECRET" value={adminSecret} onChange={(e) => setAdminSecret(e.target.value)} />
-          </div>
+          {/* The demo never checks the secret, so don't ask for one. */}
+          {!IS_DEMO && (
+            <div>
+              <label className={labelCls}>Admin secret</label>
+              <input type="password" className={inputCls} placeholder="ADMIN_SECRET" value={adminSecret} onChange={(e) => setAdminSecret(e.target.value)} />
+            </div>
+          )}
           <button type="submit" disabled={saving}
-            className="w-full bg-chalk py-3.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-manila transition-colors hover:bg-ditto disabled:bg-chalk/25 disabled:text-chalk/50">
+            className="w-full bg-chalk py-3.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-manila transition-colors hover:bg-ditto disabled:bg-chalk/25 disabled:text-chalk/70">
             {saving ? "Saving…" : "Save settings"}
           </button>
         </form>

@@ -40,10 +40,10 @@ export default function ProfileMini({
           </Link>
         </div>
       </div>
-      {currentUserId && currentUserId !== user.id && (
+      {currentUserId && currentUserId !== user.id && isFollowing !== undefined && (
         <FollowButton
           leaderId={user.id}
-          isFollowing={isFollowing ?? false}
+          isFollowing={isFollowing}
           theme={theme}
         />
       )}

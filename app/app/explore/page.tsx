@@ -1,10 +1,10 @@
-import { withPageAuthRequired, getSession } from "@auth0/nextjs-auth0";
+import { withPageAuth, getSession } from "@/lib/session";
 import { getRecentPosts, getProfile, prisma } from "@/utils";
 import ReducedPost from "@/components/ReducedPost";
 import PageHeading from "@/components/PageHeading";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 
-export default withPageAuthRequired(
+export default withPageAuth(
   async function ExplorePage() {
     const session = await getSession();
     const user = session!.user;
@@ -26,13 +26,12 @@ export default withPageAuthRequired(
     return (
       <main>
         <PageHeading
-          eyebrow="§ Explore"
-          title="Everything posted at your school."
-          subtitle="Newest first, from every teacher, club and student in the building — including the ones you don't follow."
+          title="Explore"
+          subtitle="Discover posts from your school community"
         />
         <div className="space-y-3 px-6 py-6">
           {posts.length === 0 && (
-            <p className="py-12 font-plex text-[0.95rem] text-chalk/55">
+            <p className="py-12 font-plex text-[0.95rem] text-chalk/70">
               Nothing posted yet. Someone has to go first.
             </p>
           )}

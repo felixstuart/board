@@ -1,7 +1,7 @@
 import ReducedPost from "@/components/ReducedPost";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
 import { withOrganization, prisma as defaultPrisma } from "@/utils";
-import { getSession } from "@auth0/nextjs-auth0";
+import { getSession } from "@/lib/session";
 import { type } from "os";
 
 export default async function ReducedPostWrapper({
@@ -11,7 +11,7 @@ export default async function ReducedPostWrapper({
 }) {
   const session = await getSession();
   const user = session!.user;
-  const prisma = withOrganization(defaultPrisma, user.orgId);
+  const prisma = withOrganization(defaultPrisma, user.org_id);
 
   const dynamicStyleTemplate = await getDynamicStyle(user?.org_id);
   const dynamicStyles = generateDynamicStyles(dynamicStyleTemplate);

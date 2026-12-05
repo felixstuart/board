@@ -22,12 +22,13 @@ export default function NoOrgPage() {
               be there.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Link
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- logout is an API route; a prefetched <Link> would run it */}
+              <a
                 href="/api/auth/logout"
                 className="bg-chalk px-7 py-3.5 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-manila transition-colors hover:bg-ditto"
               >
                 Sign out
-              </Link>
+              </a>
               <Link
                 href="/onboard"
                 className="border-b-2 border-chalk/30 pb-1 font-marginalia text-[0.6875rem] uppercase tracking-[0.18em] text-chalk transition-colors hover:border-ditto hover:text-ditto"
