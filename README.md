@@ -3,7 +3,7 @@
 Board is a multi-tenant social feed application built with Next.js, Auth0, Prisma, and PostgreSQL.
 There is a strong focus on row-level security with Prisma and general Auth0-DB interaction.
 
-**[Try the live demo](https://board-felixstuarts-projects.vercel.app)**: you get your own sandbox school, no sign-up needed.
+**[Try the live demo](https://board-orcin.vercel.app)**: you get your own sandbox school, no sign-up needed.
 
 ![Board's landing page: scrolling posts, an inbox clearing itself, and the school colour picker](docs/demo.gif)
 
