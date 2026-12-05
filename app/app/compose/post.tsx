@@ -39,6 +39,7 @@ export default async function post(
       },
     });
     revalidatePath('/app');
+    return true;
   } catch (error) {
     console.error(error);
     return null;

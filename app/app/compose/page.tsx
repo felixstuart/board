@@ -15,6 +15,7 @@ import { Profile } from "@prisma/client";
 import { DynamicStyleContext } from "@/app/dynamicstylecontext";
 import { ProfileContext } from "@/app/profilecontext";
 import post from "@/app/app/compose/post";
+import { useRouter } from "next/navigation";
 
 export default function Create() {
   const [content, setContent] = useState("");
@@ -122,6 +123,7 @@ export default function Create() {
   };
 
   const postWithUserID = post.bind(null, profile?.cognitoId!, profile?.orgId!);
+  const router = useRouter();
   if (!profile) return null;
 
   const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -142,8 +144,11 @@ export default function Create() {
       formData.set("post", updatedContent);
     }
 
-    await postWithUserID(formData);
+    const posted = await postWithUserID(formData);
     setContent("");
+    // Show the new post on the author's profile (the home feed only lists
+    // people you follow).
+    if (posted) router.push(`/app/${profile.handle}`);
   };
 
   return (

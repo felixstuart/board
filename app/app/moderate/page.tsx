@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/session";
+import { LocalDate } from "@/components/LocalDate";
 import { redirect } from "next/navigation";
 import { prisma, withOrganization } from "@/utils";
 import { containsProfanity } from "@/lib/profanityList";
@@ -115,7 +116,7 @@ export default async function ModeratePage() {
                     {post.postData}
                   </p>
                   <p className="mt-2 font-marginalia text-[0.6875rem] uppercase tracking-[0.14em] text-chalk/65">
-                    {new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    <LocalDate value={post.createdAt} />
                   </p>
                 </div>
                 <form

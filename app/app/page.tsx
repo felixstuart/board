@@ -1,5 +1,6 @@
 import { withPageAuth, getSession } from "@/lib/session";
-import { getFollowedPosts, getProfile, getGreeting } from "@/utils";
+import { getFollowedPosts, getProfile } from "@/utils";
+import { LocalGreeting } from "@/components/LocalDate";
 import ReducedPost from "@/components/ReducedPost";
 import PageHeading from "@/components/PageHeading";
 import { getDynamicStyle, generateDynamicStyles } from "@/dynamicstyleservice";
@@ -24,7 +25,7 @@ export default withPageAuth(
         <PageHeading
           title={
             <>
-              Good {getGreeting()}, <br /> {user?.nickname}.
+              Good <LocalGreeting />, <br /> {user?.nickname}.
             </>
           }
         />
