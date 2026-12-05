@@ -10,6 +10,16 @@ export async function deletePost(postId: string) {
   if (!user?.org_id) throw new Error("Unauthorized");
 
   const orgPrisma = withOrganization(prisma, user.org_id);
+
+  // Same gate as the moderate page: the action is callable directly, so check here too.
+  const profile = await orgPrisma.profile.findUnique({
+    where: { cognitoId: user.sub },
+    select: { role: true },
+  });
+  if (!profile || (profile.role !== "admin" && profile.role !== "teacher")) {
+    throw new Error("Unauthorized");
+  }
+
   await orgPrisma.post.delete({ where: { id: postId } });
   revalidatePath("/app/moderate");
 }

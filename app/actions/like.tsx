@@ -1,51 +1,38 @@
 "use server";
+import { getSession } from "@auth0/nextjs-auth0";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
-/// This function is used to like a post. It takes in the post id, the user id (as stored in board db not auth0) and the state of the like (true for like, false for unlike
+/// Like or unlike a post as the signed-in user. The liker and organization come
+/// from the session; `_userId` is kept for call-site compatibility but ignored,
+/// since server-action arguments are client-controlled.
 export default async function like(
   postid: string,
-  userId: string,
+  _userId: string,
   state: boolean
 ) {
-  // create the organization prisma object
-  const user = defaultPrisma.profile.findUnique({
-    where: { id: userId },
-    include: { organization: true },
-  });
-  //@ts-ignore
-  const prisma = withOrganization(defaultPrisma, user.organization.id);
+  const session = await getSession();
+  const user = session?.user;
+  if (!user?.sub || !user?.org_id) throw new Error("Not authenticated");
 
-  //   update the like status
-  // the likes are stored as an array of user ids in the post object
-  if (state) {
-    try {
-      await prisma.post.update({
-        where: { id: postid },
-        data: {
-          likedBy: {
-            connect: {
-              id: userId,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  } else {
-    try {
-      await prisma.post.update({
-        where: { id: postid },
-        data: {
-          likedBy: {
-            disconnect: {
-              id: userId,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      console.log(error);
-    }
+  const prisma = withOrganization(defaultPrisma, user.org_id);
+  const profile = await prisma.profile.findUnique({
+    where: { cognitoId: user.sub },
+    select: { id: true },
+  });
+  if (!profile) throw new Error("Profile not found");
+
+  try {
+    // update() is scoped to the user's organization, so a post from another
+    // organization simply isn't found.
+    await prisma.post.update({
+      where: { id: postid },
+      data: {
+        likedBy: state
+          ? { connect: { id: profile.id } }
+          : { disconnect: { id: profile.id } },
+      },
+    });
+  } catch (error) {
+    console.log(error);
   }
 }

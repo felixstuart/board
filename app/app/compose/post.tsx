@@ -1,13 +1,22 @@
 "use server";
 
+import { getSession } from "@auth0/nextjs-auth0";
 import { revalidatePath } from "next/cache";
 import { prisma as defaultPrisma, withOrganization } from "@/utils";
 
+// The author and organization come from the session. The bound `_cognitoId` and
+// `_orgId` arguments are kept for call-site compatibility but ignored, since
+// server-action arguments are client-controlled.
 export default async function post(
-  cognitoId: string,
-  orgId: string,
+  _cognitoId: string,
+  _orgId: string,
   formData: FormData
 ) {
+  const session = await getSession();
+  const cognitoId = session?.user?.sub;
+  const orgId = session?.user?.org_id;
+  if (!cognitoId || !orgId) return null;
+
   const prisma = withOrganization(defaultPrisma, orgId);
 
   const postData = formData.get("post") as string;

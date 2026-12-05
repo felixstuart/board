@@ -61,85 +61,67 @@ type OrganizationContext = {
 };
 
 export const withOrganization = (prisma: PrismaClient, orgId: string) => {
+  // Every query on these models is forced into the caller's organization.
+  // Models without an orgId column (Follower, Hashtag, Organization, Media)
+  // pass through untouched.
+  const modelsWithOrgId = ["Profile", "Post", "Reply"];
+
   return prisma.$extends({
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
-          const modelsWithOrgId = ["Profile", "Post", "Reply"];
+          if (!modelsWithOrgId.includes(model)) return query(args);
 
-          if (model === "Post" && operation === "findMany") {
-            return (prisma[model as keyof PrismaClient] as any).findMany({
-              ...args,
-              where: {
-                ...args.where,
-                orgId,
-              },
-              include: {
-                ...args.include,
-                likedBy: true,
-              },
-              orderBy: {
-                createdAt: "desc",
-              },
-            });
-          }
-          if (modelsWithOrgId.includes(model)) {
-            switch (operation) {
-              case "findUnique":
-                return (prisma[model as keyof PrismaClient] as any).findFirst({
-                  ...args,
-                  where: {
-                    ...args.where,
-                    orgId,
-                  },
+          const base = prisma[
+            (model.charAt(0).toLowerCase() + model.slice(1)) as keyof PrismaClient
+          ] as any;
+          const a = (args ?? {}) as any;
+          const scopedWhere = { ...a.where, orgId };
+          const connectOrg = { organization: { connect: { auth0Id: orgId } } };
+
+          switch (operation) {
+            case "findMany":
+              if (model === "Post") {
+                return base.findMany({
+                  ...a,
+                  where: scopedWhere,
+                  include: { ...a.include, likedBy: true },
+                  orderBy: { createdAt: "desc" },
                 });
-              case "upsert":
-                return (prisma[model as keyof PrismaClient] as any).upsert({
-                  ...args,
-                  where: {
-                    ...args.where,
-                    orgId,
-                  },
-                });
-              case "delete":
-                return (prisma[model as keyof PrismaClient] as any).delete({
-                  ...args,
-                  where: {
-                    ...args.where,
-                    orgId,
-                  },
-                });
-              case "update":
-                return (prisma[model as keyof PrismaClient] as any).update({
-                  ...args,
-                  where: {
-                    ...args.where,
-                    orgId,
-                  },
-                });
-              case "create":
-                return (prisma[model as keyof PrismaClient] as any).create({
-                  ...args,
-                  data: {
-                    ...args.data,
-                    organization: {
-                      connect: {
-                        auth0Id: orgId,
-                      },
-                    },
-                  },
-                });
-              case "findMany":
-                return (prisma[model as keyof PrismaClient] as any).findMany({
-                  ...args,
-                  where: {
-                    ...args.where,
-                    orgId,
-                  },
-                });
-              default:
-                return query(args);
-            }
+              }
+              return query({ ...a, where: scopedWhere });
+            // A unique lookup can't filter on orgId directly, so run it as findFirst.
+            case "findUnique":
+              return base.findFirst({ ...a, where: scopedWhere });
+            case "findUniqueOrThrow":
+              return base.findFirstOrThrow({ ...a, where: scopedWhere });
+            case "findFirst":
+            case "findFirstOrThrow":
+            case "count":
+            case "aggregate":
+            case "groupBy":
+            case "update":
+            case "updateMany":
+            case "delete":
+            case "deleteMany":
+              return query({ ...a, where: scopedWhere });
+            case "upsert":
+              return query({
+                ...a,
+                where: scopedWhere,
+                create: { ...a.create, ...connectOrg },
+              });
+            case "create":
+              return query({ ...a, data: { ...a.data, ...connectOrg } });
+            case "createMany":
+              return query({
+                ...a,
+                data: (Array.isArray(a.data) ? a.data : [a.data]).map(
+                  (d: any) => ({ ...d, orgId })
+                ),
+              });
+            default:
+              return query(args);
           }
         },
       },
